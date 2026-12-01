@@ -1,0 +1,234 @@
+# waylo/
+
+Waylo, my iOS app (objective O4), written by hand in Swift and SwiftUI and built on Fedora with xtool
+(D-005, D-007). It shows London Underground trains live on a map, and next to each of TfL's
+predicted arrival times it shows my corrected "Likely" time from the study's lookup table (SQ3). Commuters
+try it for the survey (SQ4).
+
+This file is the build plan for the app and for the API on my VPS that feeds it, in the same form as
+`analysis/README.md`: numbered steps, each ending with a check that must pass before I start the next
+one.
+
+## What the app is (decisions it follows)
+- **One main screen:** a MapKit map, muted, with my own lines, stations and trains drawn on it (D-010,
+  D-018, D-037). Tapping a station or line opens a pull-up sheet with arrivals; tapping a line shows
+  my own straight strip of that line with its trains between stations.
+- **Before a tap:** the map shows the trains the logger recorded at the same time and day of the week,
+  labelled with the date they were recorded (D-021).
+- **Live data only after a tap** (D-010). Train positions between stations are labelled as estimated.
+- **The app talks only to my API**, never to TfL; the API does all the data work (D-038, D-039).
+- **Location stays on the device** (D-006). **No accounts** (D-010).
+- **Attribution:** "Powered by TfL Open Data" on screen; no roundel, TfL logos or Tube map design
+  (D-018, L-01, R-05).
+- **Versions:** `prot-01`, `prot-02`, then `0.5.0` for the tester build (D-009).
+- **3D view:** a stretch goal, only once the 2D app is finished (D-010).
+
+## How it is built
+| Part | Language | What it does | Where it runs | How it is tested |
+|---|---|---|---|---|
+| **The API** | Java (D-039) | Calls TfL with my key and caches; parses the position text into a state and station (D-030); places each train along its line; applies the lookup-table correction; serves logged replays (D-021) | My VPS, as its own service next to the logger, over HTTPS | JUnit on Fedora; `curl` against the running API |
+| **WayloCore** | Swift, Foundation only | Reads the API's payload and works out where each train is along the track (see "How a train is placed on the map"); no SwiftUI or MapKit, so it builds on Linux | A second target in the app's package (`Sources/WayloCore/`, tests in `Tests/WayloCoreTests/`), chosen over a separate package on 2026-11-30 because it is simpler | On Fedora: plain `swift test` fails because it builds the app target, which imports SwiftUI; `swift build --target WayloCoreTests-test-runner` then `swift test --skip-build` builds and runs only the WayloCore tests (checked 2026-12-01, Swift 6.4.2) |
+| **The app** | Swift and SwiftUI | Draws what WayloCore works out: map, stations, trains, sheet, line strip | iPhone 11, installed with xtool | By hand on the phone, against the check for each step |
+| **Static network data** | JSON files | Station positions and the shape of each line, from TfL's route endpoint, bundled in the app because they do not change | Inside the app | Checked once by hand per line |
+
+**The API contract** is the set of JSON shapes the API sends and the app reads. It is written down in
+step 2, before either side is built. prot-01 draws fake data that is already in exactly these shapes,
+so in prot-02 the only thing that changes in the app is where the data comes from.
+
+**[AI-expanded]** Keeping the logic on the server means it is written once, in a language I know, is
+tested on Fedora in seconds instead of by installing on the phone (D-005), and can be fixed during the
+survey without a new TestFlight build.
+
+## How a train is placed on the map (draft, 2026-11-30)
+**[AI-expanded]** Two separate problems: where along the track the train is, and how big it is drawn.
+
+**Where it is.** The API sends times, not positions. For each train: the station it left, the station
+it is heading to, when it is expected there (TfL's time, later the "Likely" time) and the usual run
+time between the two. The app then works out the position itself, every frame:
+1. **Distance along the line.** The track shape is a list of points; adding up the gaps between them
+   gives each point, and each station, a distance from the start of the line (prefix sums), worked
+   out once from the static data.
+2. **Fraction of the way between the two stations,** from time: `1 - (seconds until arrival / usual
+   run time)`, kept between 0 and 1. AT puts it on the station, DEPARTED just past it.
+3. **From fraction to a point on the map:** the distance is `start station + fraction x (next station -
+   start station)`; the gap of the track shape that holds that distance is found by binary search
+   over the prefix sums, and the point is placed in a straight line within that gap. Over a few
+   kilometres, flat coordinates are accurate enough for straight-line placement; WayloCore does that
+   flattening itself (a short formula) rather than with MapKit's `MKMapPoint`, so it stays testable
+   on Linux.
+4. **Smooth movement:** because the app knows the expected arrival time, it moves the train
+   continuously between refreshes instead of jumping every 10 to 30 s, and never moves it backwards
+   (the same idea as D-031). The fraction is clamped to 0 to 1, so a train slower than the usual run
+   time waits at the station it left, and a late one waits at the next station, instead of being
+   drawn behind or beyond them.
+5. **Catching up (idea, 2026-11-30, for later):** when fresh data shows a train is further along than
+   it is drawn (for example after waiting at 0 because it was slower than usual), it is not snapped to
+   the new spot: it moves faster than usual until it reaches it, then carries on at the normal rate.
+
+The usual run times come from my own inferred arrivals (on the development data, southbound medians
+from 90 s, Warren Street to Oxford Circus, to 223 s, Seven Sisters to Finsbury Park). Each depends on
+two brackets, so it is only as precise as the polling; 10-second polling in the main collection
+(D-032) tightens it.
+
+**How big it is drawn.** A train's real length (a Victoria line train is about 130 m) divided by the
+map's metres per screen point gives its true size on screen; it is drawn at that size or a minimum
+marker size, whichever is bigger. Zoomed in, it is to scale; zoomed out, it stays visible. It appears
+to move slower when zoomed out with no extra work, because each screen point covers more metres.
+
+**To check at step 7:** how detailed TfL's `lineStrings` are. If they are only straight lines from
+station to station, trains will cut corners on curves; a more detailed track shape would then be a
+later improvement (for example OpenStreetMap, which needs its own attribution).
+
+## Timeline
+From my PDD Gantt chart (Appendix B), with the hours I planned. The pilot and the main collection
+moved earlier after the PDD (D-020, D-027), which leaves the app's dates unchanged.
+
+| Phase | Dates | Planned hours | Output |
+|---|---|---|---|
+| A. Setup, contract and toolchain | now to 6 Dec 2026 | 10 (Gantt: hello world and EAS test build) | Clean project, API contract, tester build route proven |
+| B. prot-01: map and sheet with fake data | 7 Dec 2026 to 10 Jan 2027 | 32 | `prot-01` |
+| C. prot-02: the API and live data | 11 Jan to 7 Feb 2027 | 30 | `prot-02` |
+| D. 0.5.0: correction in the app, tester build | 8 Feb to 28 Feb 2027 | 20 | `0.5.0` on TestFlight |
+| E. Survey running | 1 to 14 Mar 2027 | (survey hours are separate) | Fixes only |
+| F. 3D view (stretch) | 1 to 21 Mar 2027 | 0 (only if time is left) | 3D view |
+| Unit tests | alongside every phase | 14 | Test suite and results |
+
+**Gates from outside the app:** the survey needs full ethics approval first (final ethics materials
+due 21 Feb 2027), and the "Likely" time needs the lookup table from the main study (section D of
+`analysis/README.md`). The API must never disturb the logger during the main collection (7 to 20
+December). Christmas falls inside phase B.
+
+## Build plan
+
+### A. Setup, contract and toolchain (now to 6 Dec 2026)
+1. **Clean project.** `practice.swift` moved out of `Sources/` (loose top-level code does not build
+   next to `@main`); the app's display name and icon set. A WayloCore target (`Sources/WayloCore/`)
+   and its test target (`Tests/WayloCoreTests/`) in the app's `Package.swift`, with one function and
+   its tests, used by the app.
+   *Check:* the app builds with xtool and opens on my iPhone 11; the app calls the WayloCore function
+   and shows its result; I find out whether the WayloCore tests can run on Fedora (see the table
+   above).
+   *Progress (2026-12-01):* `practice.swift` moved to `practice/`; WayloCore's first function,
+   `fraction` (step 2 of placing a train), with 7 tests (normal, both ends, slower than usual, late,
+   no average time, NaN), all passing on Fedora. Still to do: show the result in `ContentView` and
+   build onto the phone.
+2. **API contract.** Written in this folder as example JSON, one file per route: the trains on a line
+   (each with its state, station or pair of stations, direction and whether the position is
+   estimated), the arrivals at a station (TfL's time, later the "Likely" time and a short note), and a
+   replay (the same as the line's trains, plus the date it was recorded).
+   *Check:* every field the screens in `docs/design/wireframes.md` need is in a file, with nothing
+   the app would have to work out itself.
+3. **Tester build route (D-015).** This was due on 29 Nov in the Gantt chart and is not done yet. A
+   build of this project reaches TestFlight through EAS. D-015 already notes that EAS does not say it
+   supports a project with no Xcode project, so this is the first thing to prove.
+   *Check:* the build installs from TestFlight on my iPhone. If it cannot be done, I record the
+   fallback as a decision before phase B ends (for example a macOS build in CI), because the survey
+   depends on it.
+4. **Swift basics, outside `Sources/`.** Structs, optionals, arrays and dictionaries, `Codable`,
+   `async`/`await`, and SwiftUI state (`@State`, `@Observable`).
+   *Check:* I can decode one of my contract files from step 2 into structs and print it.
+
+### B. prot-01: map and sheet with fake data (7 Dec 2026 to 10 Jan 2027)
+The Victoria line first, as in the pilot, then the other lines.
+
+5. **Map on screen.** A `Map` centred on London.
+   *Check:* on the phone, I can pan and zoom.
+6. **Muted map style.** `.mapStyle(...)` with Apple's points of interest and transit lines hidden or
+   faint.
+   *Check:* no shops or Apple transit lines competing with mine.
+7. **Static network data.** TfL's route endpoint (`/Line/{line}/Route/Sequence/{direction}`) saved
+   once as JSON into the app's resources: stations in order with lat/lon, and `lineStrings` (the shape
+   of the track). It is public data, so no API key goes into the app.
+   *Check:* the app reads the Victoria line as 16 stations, Walthamstow Central first. **The order of
+   each coordinate is checked by hand**: `lineStrings` points are probably longitude first, while
+   MapKit wants latitude first.
+8. **The line on the map.** `MapPolyline` through the track shape.
+   *Check:* one line from Walthamstow to Brixton, on the real route, not in the sea.
+9. **Stations.** A dot at each station with `Annotation`, and tapping one selects it.
+   *Check:* 16 dots; tapping each one selects the right station.
+10. **The pull-up sheet.** It opens when a station is selected and shows a fake station-arrivals
+    file from the contract, in the layout of wireframe C ("TfL says" and "Likely" columns), using
+    `presentationDetents`.
+    *Check:* opens, drags between heights, closes, and shows the selected station's fake arrivals.
+11. **The line strip.** Tapping a line shows my own drawing of it as a straight row of stations, with
+    the trains from a fake line file placed by state (AT on a station, BETWEEN halfway, ARRIVING near
+    the next one, DEPARTED just past the last one).
+    *Check:* fake trains in all four states sit in the right places.
+12. **Trains on the map.** The same fake line file drawn on the map, each train placed on the track
+    shape between its stations, marked as estimated.
+    *Check:* each fake train sits on the line between the right two stations.
+13. **First-launch warning and attribution.** Wireframe A ("Research prototype. Times may be
+    wrong..."), shown once and remembered; "Powered by TfL Open Data" always visible (R-05).
+    *Check:* the warning shows on first launch only; attribution is on the map.
+14. **All lines.** Static data for every line that the main study covers (D-011). Lines with
+    branches (Northern, District, Central, Metropolitan) and the Circle line have more than one
+    route; how the strip draws a branch is decided here.
+    *Check:* every line draws on the map in the right place; one branching line works on the strip.
+15. **prot-01 done.** Tagged `prot-01`, with a short screen recording for the demo video.
+
+### C. prot-02: the API and live data (11 Jan to 7 Feb 2027)
+16. **API skeleton.** A Java service on the VPS, separate from the logger (D-039), behind my domain
+    with HTTPS, with one route that returns a fixed contract file.
+    *Check:* `curl https://...` returns the file; the logger keeps running untouched.
+17. **Position text parser in Java.** "At X", "At Platform", "Approaching X", "Between X and Y",
+    "Left X", "Departed X", depots and `0`, turned into the four states (D-030), by the same rules as
+    the analysis.
+    *Check:* JUnit tests over all 82 position texts in `analysis/output/locations.csv` give the same
+    state and station as the Python pipeline.
+18. **Live station arrivals route.** Calls TfL with my key on the server, caches for a few seconds,
+    returns the contract shape.
+    *Check:* matches TfL's own response for the same moment; my key appears nowhere in the response.
+19. **Live line route.** The trains on a line, one position per train by majority vote (D-031), in
+    the contract shape.
+    *Check:* trains never jump backwards along the line between refreshes (the same idea as D-031).
+20. **The app on live data.** The fake files replaced by calls to the API with `URLSession` and
+    `async`/`await`. Nothing else in the app changes, because the shapes are the same.
+    *Check:* the sheet matches the platform countdown at a real station (a quick check while out
+    timing trains is enough).
+21. **Refreshing.** While the sheet is open the data refreshes on a timer; it stops when the sheet
+    closes or the app goes to the background.
+    *Check:* no requests reach the API while the sheet is closed (API log).
+22. **Replay route (D-021).** The logged response closest to the same time and day of the week, read
+    from the logger's database read-only, in the line shape plus the recorded date; the map shows
+    those trains faded before any tap.
+    *Check:* at a known time, the replayed trains match what the logger stored.
+23. **Errors and no signal.** Underground there is often no signal, and the API or TfL can be down
+    (R-03). The app says so plainly and never shows old or replayed data as live.
+    *Check:* in flight mode, and with the API stopped, each screen shows a clear message.
+24. **prot-02 done.** Tagged `prot-02`.
+
+### D. 0.5.0: correction in the app, tester build (8 Feb to 28 Feb 2027)
+25. **Correction on the server.** The lookup table built in the main study (SQ3) copied to the VPS;
+    the arrivals route adds the "Likely" time and a plain note such as "usually about 1 min late".
+    *Check:* JUnit tests with worked examples from the analysis give the same corrections.
+26. **"Likely" in the sheet.** The app shows the new fields (wireframe C).
+    *Check:* the worked examples appear correctly on the phone.
+27. **About screen.** What the app is, how "Likely" is worked out, the data dates, the research
+    prototype warning, attribution, and that location never leaves the phone (D-006).
+    *Check:* everything a survey participant needs to know is reachable in two taps.
+28. **0.5.0 on TestFlight.** Built by the route proven in step 3, with Beta App Review allowed for.
+    *Check:* installs on a second person's iPhone before 1 March.
+
+### E. While the survey runs (1 to 14 Mar 2027)
+29. **Feature freeze.** App fixes only, each as a new TestFlight build with a version number; server
+    fixes go straight to the API. The API is checked for downtime every day, because testers depend
+    on it (D-021).
+    *Check:* every change is logged with its version.
+
+### F. 3D view (stretch, 1 to 21 Mar 2027)
+30. **Schematic 3D view** of a station's lines from the sheet (wireframe D), only if steps 1 to 29
+    are done. Not real depth (D-010).
+
+## Unit tests (alongside every phase)
+The logic lives in the API, so most tests are JUnit tests run on Fedora: the position text parser
+(step 17), the majority vote and train placement (step 19), picking the replay (step 22) and the
+correction (step 25), with saved real TfL responses as fixtures. On the app side, each step's check is
+done by hand on the phone and recorded. Results go in the report's testing section.
+
+## Open decisions
+| Question | Options | My pick so far | Decide by |
+|---|---|---|---|
+| Lines with branches on the strip | One strip per branch, or a forked drawing | Decide on the Northern line | step 14 |
+| Which lines appear at all | Every line in the main study, or only those where arrivals could be inferred (D-011) | Follows the main study | step 14 |
+| Domain name for the API | Any cheap domain pointed at the VPS | | step 16 |
+| How the API is built in Java | The JDK's built-in HTTP server, or a small framework | | step 16 |

@@ -18,7 +18,15 @@ let package = Package(
     ],
     targets: [
         .target(
-            name: "waylo"
+            name: "waylo",
+            dependencies: ["WayloCore"]
         ),
+        .target(
+            name: "WayloCore",
+        ),
+        .testTarget (
+            name: "WayloCoreTests",
+            dependencies: ["WayloCore"]
+        )
     ]
 )

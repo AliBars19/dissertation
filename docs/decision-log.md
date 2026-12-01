@@ -604,3 +604,51 @@ Status values: `DECIDED`, `PROPOSED` (awaiting my decision or my consultant), `S
   a made-up timing at Oxford Circus at 03:00 on 2026-11-18, when the line was closed, is 9,241 s from
   the nearest inferred arrival. 180 s only catches that case. Decided on the development data before
   any pilot data was analysed, and before any stopwatch timings were taken.
+
+## D-037: The main map is Apple's MapKit, with my own lines, stations and trains on top
+- **Date:** 2026-11-30 · **Status:** DECIDED · **Decided by:** me
+- **Decision:** The app's main screen (D-010) is a MapKit map, with Apple's own colours and points of
+  interest muted. The Tube lines, stations and trains drawn on it are mine, placed at each station's
+  real latitude and longitude from the Unified API (D-018). When a line is tapped, the sheet shows my
+  own drawn straight strip of that line with its trains between stations (prototype C in
+  `docs/design/wireframes.md`). The 3D view stays a later stretch goal.
+- **Alternatives considered:** a blank background with a schematic map I lay out and draw myself.
+- **Reasoning:** **[AI-expanded]** A self-drawn schematic of about 270 stations is a large design job
+  that is not part of the research, and it would also mean writing panning, pinch-zoom, tap detection
+  and the location dot by hand. MapKit gives all of these, and the station positions come straight
+  from TfL's data, so the time goes into what the project is about: live trains and the corrected
+  ("Likely") arrival times. Geographic positions also suit trains that are only known to be "between
+  X and Y", because they move along the real route. The cost is crowding in central London until the
+  map is zoomed in. The line strip keeps a place for my own drawing, where one line's stations can be
+  spaced evenly, and it matches the station order and positions used in the analysis (D-030, D-031).
+  The location dot stays on the device (D-006).
+
+## D-038: The app talks only to my VPS API, which does all the data work
+- **Date:** 2026-11-30 · **Status:** DECIDED · **Decided by:** me
+- **Decision:** The app never calls TfL. It calls my API on the VPS, which calls TfL with my key,
+  caches the responses, parses the position text into a state and station (D-030), places each train
+  along its line, applies the lookup-table correction (SQ3) and serves logged replays (D-021). The app
+  receives clean JSON in shapes I define for it, and only decodes and draws it. The static network
+  data (station positions and the shape of each line) is bundled in the app, because it does not
+  change.
+- **Alternatives considered:** the phone calling TfL directly; a shared logic package written in
+  Swift inside the app ("WayloCore"), or in Objective-C or C.
+- **Reasoning:** **[AI-expanded]** My API key must never ship inside the app, where anyone can pull it
+  out (L-03). With every phone going through one server, testers share one cache, so TfL's limit of
+  500 calls a minute (L-01) is not used up per phone. Putting the logic on the server means it is
+  written once, in Java, which I know, next to the logger's own TfL code and the logged data, and it
+  is tested with JUnit on Fedora (L-18 to L-21) without a phone. A bug in the parsing or the
+  correction can be fixed on the server without a new TestFlight build, which matters while the
+  survey runs. Java cannot run inside an iOS app in any practical way, and Objective-C or C would mean
+  a second language in the app that cannot be tested on Fedora either. The cost is that the app shows
+  nothing live when the server is down, which D-021 already accepted for the replay.
+
+## D-039: The VPS API is written in Java, as a separate service from the logger
+- **Date:** 2026-11-30 · **Status:** DECIDED · **Decided by:** me
+- **Decision:** The API (D-021, D-038) is a Java program on the VPS, run as its own service next to the
+  logger, served over HTTPS with a domain name and a certificate. It reads the logger's database
+  read-only for replays and never writes to it.
+- **Reasoning:** **[AI-expanded]** I already write the logger in Java with Gradle and JUnit, and the
+  API can reuse its code for calling TfL and its position data. Keeping it a separate service means a
+  crash or a deploy of the API can never stop data collection. iOS blocks plain `http` by default
+  (App Transport Security), so HTTPS is required.
