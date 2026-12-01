@@ -1,4 +1,7 @@
 import SwiftUI
+import WayloCore
+
+private let frac: Double = fraction(secondsToArrival: 30, averageTime: 90)
 
 struct ContentView: View {
     var body: some View {
@@ -6,7 +9,7 @@ struct ContentView: View {
             Image(systemName: "globe")
                 .imageScale(.large)
                 .foregroundStyle(.tint)
-            Text("Hello, world!")
+            Text("\(frac) is how long there is to arrival")
         }
         .padding()
     }

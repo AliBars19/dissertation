@@ -110,8 +110,9 @@ December). Christmas falls inside phase B.
    above).
    *Progress (2026-12-01):* `practice.swift` moved to `practice/`; WayloCore's first function,
    `fraction` (step 2 of placing a train), with 7 tests (normal, both ends, slower than usual, late,
-   no average time, NaN), all passing on Fedora. Still to do: show the result in `ContentView` and
-   build onto the phone.
+   no average time, NaN), all passing on Fedora. `ContentView` shows the result and `Info.plist`
+   (via `infoPath` in `xtool.yml`) sets the name to "Waylo"; `xtool dev` builds with no errors.
+   ALMOST DONE: still to check on the phone (the number on screen, "Waylo" under the icon).
 2. **API contract.** Written in this folder as example JSON, one file per route: the trains on a line
    (each with its state, station or pair of stations, direction and whether the position is
    estimated), the arrivals at a station (TfL's time, later the "Likely" time and a short note), and a
