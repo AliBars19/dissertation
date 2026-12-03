@@ -1,7 +1,6 @@
 package logger;
 import java.net.*;
 import java.net.http.*;
-import java.io.IOException;
 import java.time.Instant;
 import java.nio.file.*;
 import java.time.format.DateTimeFormatter;
@@ -12,6 +11,7 @@ import java.util.concurrent.*;
 import java.util.List;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import java.sql.SQLException;
+import java.util.zip.GZIPInputStream;
 
 public class Main {
 
@@ -48,16 +48,12 @@ public class Main {
             System.err.println("Error: DB_FILE_PATH has failed");
             System.exit(1);}
         Database db = new Database(dbFilePath);
-        if (db == null){
-            System.err.println("Error: DB is NULL");
-            System.exit(1);}
-
-        
         
         HttpClient client = HttpClient.newBuilder().connectTimeout(java.time.Duration.ofSeconds(10)).build();//testing a fetch, victoria line seems most reliable so its the one that we are going to be testing i beliebve this was in the decisions log aready at some point
         HttpRequest request = HttpRequest.newBuilder()
                 .timeout(java.time.Duration.ofSeconds(10))
                 .uri(URI.create("https://api.tfl.gov.uk/Line/"+ lines +"/Arrivals?app_key=" + key))
+                .header("Accept-Encoding", "gzip")
                 .build();
         
         ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor();//scheduler that we are gna be using to poll the func logandsave
@@ -87,22 +83,24 @@ public class Main {
             Integer recordCount = null;
             String tflNewest = null;
 
-            HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+            HttpResponse<byte[]> response = client.send(request, HttpResponse.BodyHandlers.ofByteArray());
+            String body = decodeBody(response);
+            
             Instant receivedAt = Instant.now();
 
             if(response.statusCode() >= 200 && response.statusCode() < 300) {
 
-                if(!isUsableBody(response.body())){
+                if(!isUsableBody(body)){
                     recordFailure(db, sentTime, receivedAt, response.statusCode(), "Bad body", lines);
                     return;
                 }
 
-                int bytes = response.body().getBytes().length;
+                int bytes = body.getBytes().length;
                 List<Prediction> predictions = null;
 
                 try{
                     
-                    predictions = Parser.parsePrediction(response.body());
+                    predictions = Parser.parsePrediction(body);
                     recordCount = predictions.size();
                     tflNewest = predictions.isEmpty() ? null : predictions.get(0).timestamp();
                 }
@@ -112,7 +110,7 @@ public class Main {
 
                 int requestId = db.insertRequest(sentTime.toString(), receivedAt.toString(), response.statusCode(), bytes, recordCount, tflNewest, null, filePath.toString(), lines);
 
-                writeRawLine(filePath, requestId, sentTime, response.body());
+                writeRawLine(filePath, requestId, sentTime, body);
 
                 if(predictions !=null){
                     db.insertMultiplePredictions(requestId, predictions);
@@ -201,4 +199,14 @@ public class Main {
     private static void logError(String message){
         System.err.println("[" + logFormatter.format(Instant.now())+"] " + message);
     }
+
+    public static String decodeBody(HttpResponse<byte[]> response) throws IOException{//decodes the zipped file that tfl sends. we unpack it and parse it as usual
+        String encodingType = response.headers().firstValue("Content-Encoding").orElse("");
+        byte[] body = response.body();
+        if(encodingType.equalsIgnoreCase("gzip")){
+            body = new GZIPInputStream(new ByteArrayInputStream(body)).readAllBytes();
+        }
+        return new String(body, StandardCharsets.UTF_8); 
+    }
+
 }
