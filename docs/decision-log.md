@@ -706,3 +706,24 @@ Status values: `DECIDED`, `PROPOSED` (awaiting my decision or my consultant), `S
   about 8.5 points. Decided before criteria 1 and 2 were computed on the pilot data, so the second
   table cannot be chosen after seeing which way it goes. It also shows how the method holds up under
   disruption, which the main study needs.
+
+## D-043: The main collection stores every response, in the database and as raw files
+- **Date:** 2026-12-03 · **Status:** DECIDED · **Decided by:** me
+- **Decision:** From 7 to 20 December the logger stores every prediction of every response for all
+  11 lines in the database, and every response as raw files, as in the pilot. The VPS disk was
+  upgraded to 42 GB free for this. TfL's newest timestamp is stored once per line per request in a
+  small table, not on every prediction. Free space is checked every day of the collection, and the
+  smoke run before 7 December measures the real growth per hour.
+- **Alternatives considered:** storing only line responses with newer data than the last one for
+  that line, in the database only (about 20.6 GB) or in both (about 11.7 GB).
+- **Reasoning:** **[AI-expanded]** The all-lines test on 2026-12-03 (`docs/pilot/results.md`) puts
+  two weeks of everything at about 33.9 GB (database about 20.3 GB, raw about 13.6 GB), 81% of the
+  disk, assuming a whole day averages 72% of an evening half hour, as on the Victoria line in the
+  pilot. Storing everything keeps the logger the same as in the pilot, with no new filtering code to
+  go wrong days before a collection that cannot be repeated, and keeps every repeated and older
+  response for measuring how TfL serves its data. The risk is the estimate: if a day averages about
+  30% more than assumed, the total is about 44 GB and the disk fills before 20 December. If the smoke
+  run's measured growth projects past about 38 GB, I switch to storing only new data before 7
+  December; if free space falls below 3 GB during the collection, raw files stop first and the
+  database keeps going. One timestamp row per line instead of a column on every prediction, because a
+  response holds at most 2 distinct TfL timestamps, so a column would add about 50% to the database.

@@ -109,3 +109,41 @@ train for 3 of the 28 (trains 235, 211 and 213).
    prediction, and a storage plan that fits the VPS; deployed and checked before 7 December.
 2. No planned stops of the logger from 7 to 20 December (D-041).
 3. Re-time 20 or more trains to the second during the collection.
+
+## All-lines test before the main collection (2026-12-03)
+A one-off run outside the logger, from my laptop with the secondary key: 180 requests for all 11
+lines in one call, every 10 s, from 19:33:40 to 20:03:30 UTC, asking for gzip. All 180 returned 200.
+
+- **gzip works:** a median of 164 KB on the wire against 3.72 MB unpacked (22.7 times smaller).
+  At 10 s that is about 1.4 GB downloaded a day instead of about 32 GB.
+- **Size:** a median of 3,954 predictions per response (3,717 to 4,096), from 4 (Waterloo & City)
+  to 853 (Northern).
+- **Speed:** fetch median 0.13 s (95th percentile 1.34 s), JSON parse 0.03 s; well inside 10 s.
+- **How often the data changes:** 62 new TfL timestamps in 30 minutes; gaps between new data of 10 s
+  (10 times), 20 s (14), 30 s (17), 40 s (11), 50 s (8), 60 s (1). 50 of 179 responses were exact
+  repeats of the one before. Only 34.5% of the predictions came in a line's response with newer data
+  than any earlier response for that line.
+- **One clock for the whole network, mostly:** a response holds at most 2 distinct TfL timestamps
+  (median 1), and in 149 of 180 responses every line had the same newest timestamp. In the other 31
+  the lines differed, so freshness is stored and judged per line.
+- **Position text:** 1,760 distinct texts on 11 lines (84 on the Victoria line). The pilot parser
+  gives AT 42.3%, BETWEEN 37.4%, ARRIVING 9.3%, DEPARTED 8.4%, no position 1.5% (sidings, `0`, empty)
+  and unparsed 1.2% (57 texts). New forms: "Leaving X", "Arriving At X", "Around X", "North of X",
+  "South of X", "X Platform 3" without "At", "Kennington Loop", "Kennington Reversing". The logger
+  stores the text as sent, so this is analysis work, not a logger change.
+- **Station codes:** 271 stations; 269 IDs start `940GZZLU`, and the other two are Battersea Power
+  Station (`940GZZBPSUST`) and Nine Elms (`940GZZNEUGST`). The last three letters are unique across
+  all 271, so the API's 3-letter codes work; those two keep their full ID under the contract's rule.
+- **Vehicle IDs repeat across lines** (for example `201` on the Bakerloo, Circle, Waterloo & City and
+  Victoria lines), which confirms a train is line plus vehicle (D-022). `000` appears on the Circle,
+  District, Jubilee and Metropolitan lines and is probably a placeholder, not one train.
+
+**Storage estimate for 7 to 20 December** (assumption: a whole day averages 72% of this evening half
+hour, the ratio seen on the Victoria line in the pilot; about 59 bytes per stored prediction, from
+the pilot database):
+
+| What is stored | Database | Raw files | Total for 14 days | Share of 17 GB free |
+|---|---|---|---|---|
+| Everything | about 20.3 GB | about 13.6 GB | about 33.9 GB | about 200% |
+| Only line responses with new data | about 7.0 GB | about 4.7 GB | about 11.7 GB | about 69% |
+| Only new data, no raw files | about 7.0 GB | 0 | about 7.0 GB | about 41% |
