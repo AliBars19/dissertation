@@ -25,7 +25,7 @@ when the pilot ends.
       requests, 0.18% failed (`results.md`).
 - [x] Hand-time a small stopwatch sample on the pilot line, inside the pilot window (protocol below):
       28 timings on 29 November and 1 December.
-- [ ] Write up pilot results and the go / no-go decision: draft in `results.md` (2026-12-03), GO.
+- [x] Write up pilot results and the go / no-go decision: `results.md` (2026-12-03), GO.
 
 ## Go/no-go criteria (decided 2026-11-19, before any pilot data was analysed)
 **Definitions**

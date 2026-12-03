@@ -12,6 +12,11 @@ collection goes ahead on all 11 lines from 7 to 20 December (D-020), polling eve
   kept running; `PRAGMA integrity_check` returns `ok`.
 - **Pilot window:** 40,288 requests (32 short of 14 full days, all on 19 November), 73 failed,
   6,781,596 predictions. The database grew about 29 MB a day.
+- **Through the pipeline:** 4,123,315 predictions (60.8%) from responses with new TfL data; 494,472
+  train-updates, of which 10.6% had predictions disagreeing about the train's position (settled by
+  majority vote, D-031) and 0.49% went backwards and were dropped; 13,793 trips; 177,345 expected
+  stops (167,949 inside trips and 9,396 where a train turned round). "At S" was seen for 72.1% of
+  arrivals inside trips.
 - **Stopwatch:** 28 timings of doors opening, written to the minute, with the train number: 10
   northbound at Green Park on 29 November and 18 southbound at Euston on 1 December
   (`data/stopwatch.csv`).
