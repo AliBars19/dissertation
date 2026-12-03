@@ -1,0 +1,40 @@
+{
+    "keys": {
+        "ts": "tflTimestamp",
+        "e": "error",
+        "l": "line",
+        "tr": "trains",
+        "ln": "lines",
+        "st": "station",
+        "ar": "arrivals",
+        "v": "vehicle",
+        "s": "state",
+        "f": "fromStation",
+        "t": "toStation"yes tu,
+        "a": "secondsToArrival",
+        "r": "runSeconds",
+        "d": "destination",
+        "k": "likelySecondsToArrival",
+        "p": "platform",
+        "n": "note"
+    },
+    "lines": {
+        "1": "bakerloo",
+        "2": "central",
+        "3": "circle",
+        "4": "district",
+        "5": "hammersmith-city",
+        "6": "jubilee",
+        "7": "metropolitan",
+        "8": "northern",
+        "9": "piccadilly",
+        "10": "victoria",
+        "11": "waterloo-city"
+    },
+    "states": {
+        "1": "BETWEEN",
+        "2": "ARRIVING",
+        "3": "AT",
+        "4": "DEPARTED"
+    }
+}

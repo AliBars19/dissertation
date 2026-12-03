@@ -1,5 +1,5 @@
 import SwiftUI
-import WayloCore
+import WayloCore   //weird ahh intelisense
 
 private let frac: Double = fraction(secondsToArrival: 30, averageTime: 90)
 

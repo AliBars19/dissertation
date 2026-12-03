@@ -39,6 +39,75 @@ so in prot-02 the only thing that changes in the app is where the data comes fro
 tested on Fedora in seconds instead of by installing on the phone (D-005), and can be fixed during the
 survey without a new TestFlight build.
 
+## API contract, v1 (decided 2026-12-01)
+Every response is gzip-compressed (iOS unpacks it automatically). Keys are short in the payload and
+mapped to full names in Swift with `CodingKeys`. A key with no value is left out rather than sent as
+`null`.
+
+**Shared rules**
+- **Stations** are the last three letters of their NaPTAN ID (`940GZZLUOXC` is `OXC`). The server cuts
+  the prefix only when it is exactly `940GZZLU`. Checked for clashes on the all-lines test data.
+- **Lines** are numbers, in TfL's alphabetical order: 1 bakerloo, 2 central, 3 circle, 4 district,
+  5 hammersmith-city, 6 jubilee, 7 metropolitan, 8 northern, 9 piccadilly, 10 victoria,
+  11 waterloo-city. The same table lives in the API and in WayloCore, each with a test. URLs keep the
+  names.
+- **Times:** `ts` is TfL's timestamp for the data, sent once per response (ISO 8601, UTC, whole
+  seconds, for example `2026-12-12T08:09:52Z`). Every other
+  time is a whole number of seconds after `ts` (TfL's `timeToStation`), so it never goes stale: the
+  arrival is `ts + a`.
+- **Platforms** are numbers too. Each platform TfL reports gets a number, and the table of numbers to
+  platform text (`{"11": "Southbound - Platform 4", ...}`) is made once by the server from TfL's data
+  and served at `GET /v1/platforms`; the app downloads and keeps it, so the server and the app can never
+  hold different tables. A number missing from the app's copy makes it download the table again.
+- **Errors:** an HTTP status and `{"e": "<code>"}`, with codes `tfl_unavailable`, `unknown_line`,
+  `unknown_station` and `no_replay`.
+
+**Route 1: trains on a line.** `GET /v1/lines/victoria/trains`
+```json
+{"ts": "2026-12-08T08:30:42Z", "l": 10,
+ "tr": [{"v": "210", "s": "BETWEEN", "f": "WRR", "t": "OXC", "a": 58, "r": 90, "d": "BXN"}]}
+```
+`tr` trains; `v` vehicle, as text; `s` state as a number, the analysis ranking (D-030, D-031): 1
+BETWEEN, 2 ARRIVING, 3 AT, 4 DEPARTED; `f` the station it
+last left or is at, `t` the next station (the server fills both from the station order, even when TfL
+only says "Approaching X"); `a` seconds after `ts` until it reaches `t`; `r` the usual run time from `f`
+to `t`; `t` is left out at a terminus; `a` and `r` are left out when unknown; `d` destination (left
+out when TfL gives none; a full ID if it is not a `940GZZLU` station); `k` the "Likely" time until `t` (seconds after
+`ts`), left out until 0.5.0. The map has a toggle between TfL's time and the "Likely" time for placing
+trains (decided 2026-12-01); TfL's time is the default until the correction exists.
+
+**Where each state is drawn (decided 2026-12-01).** AT is drawn on `f`. The other states each own a
+third of the stretch from `f` to `t`: DEPARTED 0 to 1/3, BETWEEN 1/3 to 2/3, ARRIVING 2/3 to 1. With
+`a` and `r`, the fraction from the times is kept inside the state's third; without them, the train
+is drawn in the middle of its third. Trains in depots or sidings, or at position `0`, are left out.
+
+**The shared codes file.** The short keys (each one means the same thing wherever it appears), the
+line numbers and the state numbers are written once in `map.json` at the top of the repository (the
+"universal map"). WayloCore and the API each hold them in their own code (in Swift, `CodingKeys` for
+the keys and enums with whole-number raw values for lines and states), and each side has a test that
+reads `map.json` and fails if its table differs. The example payloads are also golden files:
+WayloCore's tests decode every one and check that no field is lost, and the API's tests check that
+what it sends has the same shape. Station codes come from the bundled static data and platform
+numbers from `/v1/platforms`, so neither needs a copy.
+
+**Route 2: arrivals at a station.** `GET /v1/stations/OXC/arrivals`
+```json
+{"ts": "2026-12-08T08:30:42Z", "st": "OXC",
+ "ar": [{"v": "210", "l": 10, "p": 11, "d": "BXN", "a": 58, "k": 64,
+         "n": "usually about 1 min late"}]}
+```
+`ar` arrivals; `p` the platform number (see Platforms); `a` TfL's time (seconds after `ts`); `k` the
+"Likely" time from the correction (SQ3) and `n` its note, both left out until 0.5.0. The sheet shows
+both times side by side.
+
+**Route 3: replay (D-021).** `GET /v1/replay`
+```json
+{"ts": "2026-12-09T08:30:42Z", "ln": [{"l": 10, "tr": [ ...as route 1... ]}]}
+```
+The whole network in one response (about 500 trains, about 4.5 KB gzipped). Here `ts` is the moment
+that was recorded, shown in the app as the recording date; positions are worked out as if `ts` were
+now.
+
 ## How a train is placed on the map (draft, 2026-11-30)
 **[AI-expanded]** Two separate problems: where along the track the train is, and how big it is drawn.
 
@@ -112,19 +181,37 @@ December). Christmas falls inside phase B.
    `fraction` (step 2 of placing a train), with 7 tests (normal, both ends, slower than usual, late,
    no average time, NaN), all passing on Fedora. `ContentView` shows the result and `Info.plist`
    (via `infoPath` in `xtool.yml`) sets the name to "Waylo"; `xtool dev` builds with no errors.
-   ALMOST DONE: still to check on the phone (the number on screen, "Waylo" under the icon).
+   Checked on my iPhone 11 on 2026-12-01: the number shows on screen and "Waylo" is under the icon.
+   Step 1 DONE.
 2. **API contract.** Written in this folder as example JSON, one file per route: the trains on a line
    (each with its state, station or pair of stations, direction and whether the position is
    estimated), the arrivals at a station (TfL's time, later the "Likely" time and a short note), and a
    replay (the same as the line's trains, plus the date it was recorded).
    *Check:* every field the screens in `docs/design/wireframes.md` need is in a file, with nothing
    the app would have to work out itself.
+   *Progress (2026-12-01):* contract v1 decided (see "API contract, v1" above). The four example
+   files (in `waylo/example-payloads/`) and `map.json` at the top of the repository were filled in
+   with fake data by Claude Code at my request (see `docs/ai-use-log.md`). Screen check (2026-12-01):
+   every value on wireframes A to C has a source. Station and destination names come from the bundled
+   static data (code to name), "TfL says" from `a`, "Likely" from `k`, "usually ~1 min late" from
+   `n`, the direction heading from the platform text, freshness and the replay date from `ts`, and
+   errors from `e`. Still to add later: each line's display name ("Hammersmith & City", not
+   `hammersmith-city`) and colour, which go into `map.json` next to the line numbers. Step 2 DONE.
 3. **Tester build route (D-015).** This was due on 29 Nov in the Gantt chart and is not done yet. A
    build of this project reaches TestFlight through EAS. D-015 already notes that EAS does not say it
    supports a project with no Xcode project, so this is the first thing to prove.
    *Check:* the build installs from TestFlight on my iPhone. If it cannot be done, I record the
    fallback as a decision before phase B ends (for example a macOS build in CI), because the survey
    depends on it.
+   *Findings (2026-12-01, research from EAS's docs and xtool's repository):* EAS's normal iOS build
+   expects an Xcode project, which this project does not have, and nothing in its docs confirms it can
+   sign and submit a build made by custom steps. xtool's own TestFlight support exists only in open,
+   unmerged pull requests (#326 distribution signing, #327 `xtool upload`). The standard route, planned
+   for later: a GitHub Actions macOS runner that generates an Xcode project from a small XcodeGen file,
+   archives and exports with Apple's tools, and uploads with an App Store Connect API key, with the
+   distribution certificate and provisioning profile for `uk.co.waylo.app` kept as GitHub secrets
+   (to check: macOS runners are free for public repositories). `xtool dev` stays the way I install on
+   my own phone. If the first build reaches TestFlight, D-015 is revised.
 4. **Swift basics, outside `Sources/`.** Structs, optionals, arrays and dictionaries, `Codable`,
    `async`/`await`, and SwiftUI state (`@State`, `@Observable`).
    *Check:* I can decode one of my contract files from step 2 into structs and print it.
