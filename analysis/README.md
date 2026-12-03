@@ -176,6 +176,16 @@ Each step ends with a check that must pass before I start the next one.
       text crashed `progress` on the first run (`list.index(x): x not in list`): it parsed as
       UNPARSED with no station, so trains whose only row in a request had it got no position. It
       is now treated like `0`: counted, not parsed (D-030).
+    - *Run (2026-12-03), `output/pilot_results.csv`:* criteria 1 93.8% (pass), criteria 2 60 s
+      (pass, on the mark), criteria 3 17.3 s over 28 timings on 2 days (pass), criteria 4 median
+      37.1 s between TfL updates, criteria 5 0.18% failed and a longest gap of 90 s with my two
+      stops left out, 708.7 s with them (pass, D-041). Without the strike (D-042): 93.7% and 60 s.
+      Stopwatch: all 28 matched by train number; time alone would have picked a different train for
+      3 of 28 (235, 211, 213). Signed median difference +0.2 s (no lean either way); median absolute
+      15.0 s at Green Park, 18.9 s at Euston; 21 of 28 (75%) within 30 s; seen-AT arrivals median
+      -3.8 s (18), missed-AT +21.0 s (10). The first run matched every Euston timing to the wrong
+      train because I had written them as northbound; corrected to southbound (see
+      `docs/pilot/README.md`) before this run.
     - All 28 stopwatch train numbers, 214 included, appear in TfL's data at that station within
       5 minutes of the timing, so they are TfL's `vehicleId` (3-character text).
 

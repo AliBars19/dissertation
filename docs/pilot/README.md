@@ -21,9 +21,11 @@ when the pilot ends.
       VPS, moved off once at the end; the repo gets a sample and derived tables (D-020, D-022).
 - [x] Write the logger by hand (D-007): built 2026-11-06 to 2026-11-17, running on the VPS
       (`logger/README.md`).
-- [ ] Run the pilot; record start/end dates and logger uptime.
-- [ ] Hand-time a small stopwatch sample on the pilot line, inside the pilot window (protocol below).
-- [ ] Write up pilot results and the go / no-go decision.
+- [x] Run the pilot; record start/end dates and logger uptime: 19 November to 2 December, 40,288
+      requests, 0.18% failed (`results.md`).
+- [x] Hand-time a small stopwatch sample on the pilot line, inside the pilot window (protocol below):
+      28 timings on 29 November and 1 December.
+- [ ] Write up pilot results and the go / no-go decision: draft in `results.md` (2026-12-03), GO.
 
 ## Go/no-go criteria (decided 2026-11-19, before any pilot data was analysed)
 **Definitions**
@@ -104,8 +106,8 @@ I do not need to see the logger's data while timing. I record what I see, and ma
    unambiguous). Unmatched timings are reported, not dropped. Matching rule fixed in D-036
    (2026-11-27): same station and direction, nearest in time, unmatched if nothing is within 180 s.
 
-**What I actually recorded (added 2026-12-03, before any pilot data was analysed):** 28 timings, all
-northbound: 10 at Green Park on Sunday 29 November (18:48 to 19:10 UTC) and 18 at Euston on Tuesday
+**What I actually recorded (added 2026-12-03, before any pilot data was analysed):** 28 timings: 10
+northbound at Green Park on Sunday 29 November (18:48 to 19:10 UTC) and 18 southbound at Euston on Tuesday
 1 December (16:15 to 16:46 UTC), saved in `data/stopwatch.csv`. They differ from the protocol in
 three ways:
 - I timed the **doors opening**, not the train stopping. Doors open a few seconds after the stop, so
@@ -115,6 +117,10 @@ three ways:
 - I also recorded each train's **number** (the number on the front of the train), which looks like
   TfL's `vehicleId` (201 to 277 in my development data). One number (214, Euston 16:41) I marked as
   doubtful at the time.
+- **Correction (2026-12-03):** I wrote the Euston timings down as northbound, but I was on the
+  southbound platform (towards Brixton). TfL's data shows all 18 of my Euston trains going from King's
+  Cross St. Pancras to Euston to Warren Street at those minutes, and I confirmed the platform. The 18
+  rows in `data/stopwatch.csv` were changed to `Southbound`; nothing else was changed.
 
 How these are matched (D-040, decided 2026-12-03 before any pilot data was analysed): each time is
 read as the middle of its minute (+30 s), and matched to the same train by its number, falling back
