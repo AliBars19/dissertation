@@ -31,10 +31,11 @@ from processing.arrivals import infer_arrivals as aia
 from processing.arrivals import terminus_arrivals as ata
 
 from processing.criteria import criteria_1_and_2 as cc1a2
+from processing.criteria import criteria3 as sc3
 
 from processing.stopwatch import load_stopwatch as sls
 from processing.stopwatch import match_stopwatch as sms
-from processing.stopwatch import criteria3 as sc3
+
 
 #presenting imports
 
@@ -48,11 +49,11 @@ from presenting.charts import missed_at_by_station as cmabs
 from presenting.charts import track_single_trip as ctst
 
 
-start = "2026-11-17T14:45:00Z"
-end = "2026-11-19T00:00:00Z"
+start = "2026-11-19T00:00:00Z"
+end = "2026-12-03T00:00:00Z"
 
-db_path = "/home/alibars/Downloads/UNI/Year 3/dissertation/data/vps-2026-11-19.db"
-stopwatch_csv = Path(__file__).parent.parent / "data"/"stopwatch_test.csv"
+db_path = "/home/alibars/Downloads/UNI/Year 3/dissertation/data/vps-2-week-pilot1.db"
+stopwatch_csv = "/home/alibars/Downloads/UNI/Year 3/dissertation/data/stopwatch.csv"
 
 requests = llr(db_path, start , end)
 print ("requests parsed")
