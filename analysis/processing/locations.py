@@ -3,7 +3,7 @@ def list_locations(fresh):
     return counts
 
 def parse_location(text):
-    if text == "0" or "Siding" in text or text.endswith("Area"):
+    if text in ("0", "") or "Siding" in text or text.endswith("Area"):
         return (None,None)
 
     if text == "At Platform":

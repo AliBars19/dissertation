@@ -170,6 +170,12 @@ Each step ends with a check that must pass before I start the next one.
     - Overnight closures are rarely fully empty: 535 empty responses in the pilot window, against
       546 in one night of the development data. On 3 of the 10 weeknight mornings, no response was
       empty (at least 1 or 2 predictions every time).
+    - Two position texts not seen in the development window: an empty text `''` (359 predictions,
+      7 trains, 32 requests, all around 05:50 to 06:00, trains entering service) and "Between
+      Northumberland Park Depot and Seven Sisters" (669, parsed as BETWEEN Seven Sisters). The empty
+      text crashed `progress` on the first run (`list.index(x): x not in list`): it parsed as
+      UNPARSED with no station, so trains whose only row in a request had it got no position. It
+      is now treated like `0`: counted, not parsed (D-030).
     - All 28 stopwatch train numbers, 214 included, appear in TfL's data at that station within
       5 minutes of the timing, so they are TfL's `vehicleId` (3-character text).
 

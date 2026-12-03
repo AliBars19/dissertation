@@ -32,6 +32,8 @@ from processing.arrivals import terminus_arrivals as ata
 
 from processing.criteria import criteria_1_and_2 as cc1a2
 from processing.criteria import criteria3 as sc3
+from processing.criteria import without_period as cwp
+from processing.criteria import STRIKE_PERIOD
 
 from processing.stopwatch import load_stopwatch as sls
 from processing.stopwatch import match_stopwatch as sms
@@ -85,6 +87,7 @@ terminus = ata(clean_trials)
 print("terminus parsed")
 criteria = cc1a2(arrivals,terminus)
 print("criteria parsed")
+criteria_no_strike = cc1a2(cwp(arrivals,STRIKE_PERIOD), cwp(terminus,STRIKE_PERIOD))
 
 expected = pandas.concat([arrivals,terminus])
 
@@ -112,7 +115,7 @@ matches = sms(timings,expected,clean_trials,station_names)
 crit3 = sc3(matches)
 matches.to_csv(Path(__file__).parent / "output" / "stopwatch_matches.csv", index=False)
 
-results = rrt(health,longest,update,criteria,crit3)
+results = rrt(health,longest,update,criteria,crit3,criteria_no_strike)
 csv = Path(__file__).parent/"output"/"pilot_results.csv"
 results.to_csv(csv, index=False)
 
