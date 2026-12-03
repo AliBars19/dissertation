@@ -2,14 +2,15 @@ package logger;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
+import java.time.Instant;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.io.InputStream;
 import java.util.HashMap;
-import java.util.Map;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.util.List;
+import java.util.Map;
 
 public class Database {
 
@@ -152,10 +153,21 @@ public class Database {
 
     public void insertMultiplePredictions(int requestId, List<Prediction> predictions ) throws SQLException{
         con.setAutoCommit(false);//were going to commit every sqlite row one by one to save time at the expense of a little space. this is so we dont committ malformed lines
+        Map<String, String> newest = new HashMap<>();//so this is gna hold the (line name, tfl_newest)
+        Map<String, Integer> counts = new HashMap<>();//ths gba hold (line name,predictions so far)
+        
         try{
             for(Prediction p : predictions){
                 insertPrediction(requestId, p);
+                counts.merge(p.lineId(), 1, Integer::sum);//Integer::sum i thoughtwas only a c++ thing but nvvm
+                String current = newest.get(p.lineId());
+                if(current==null || Instant.parse(p.timestamp()).isAfter(Instant.parse(current))){
+                    newest.put(p.lineId(),p.timestamp());
+                }
             }
+            for(String line : newest.keySet()){
+                insertLineTimestamp(requestId, line, newest.get(line), counts.get(line));
+            }//make sure that these are in the same transaction as the commit.
             con.commit();//commit it just like github ykwim
         }
         catch(SQLException | RuntimeException e){
@@ -166,4 +178,16 @@ public class Database {
             con.setAutoCommit(true);
         }
     }
+
+    public void insertLineTimestamp(int request_id, String line_id, String tfl_newest_timestamp, int record_count) throws SQLException {
+        String SQL = "INSERT INTO line_timestamps(request_id, line_id, tfl_newest_timestamp,record_count) VALUES (?,?,?,?)";
+        try(PreparedStatement insert = con.prepareStatement(SQL)){
+            insert.setObject(1, request_id);
+            insert.setObject(2, lineId(line_id));
+            insert.setObject(3, tfl_newest_timestamp);
+            insert.setObject(4, record_count);
+            insert.executeUpdate();
+        }
+    }
+
 }

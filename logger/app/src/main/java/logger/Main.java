@@ -19,6 +19,8 @@ public class Main {
     private static final DateTimeFormatter fileFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH'Z'").withZone(java.time.ZoneOffset.UTC);
     private static final DateTimeFormatter logFormatter = DateTimeFormatter.ofPattern("HH:mm:ss'Z'").withZone(java.time.ZoneOffset.UTC);
 
+    private static final int POLLING_INTERVAL_SECONDS = 10;
+
     private static int consecutiveFailures = 0;
 
     public static void main(String[] args) throws SQLException, IOException {
@@ -57,7 +59,7 @@ public class Main {
                 .build();
         
         ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor();//scheduler that we are gna be using to poll the func logandsave
-        scheduler.scheduleAtFixedRate(() -> logAndSave(client, request, dataDir, db, lines), 0, 30, TimeUnit.SECONDS);//polling it eevry 30 seconds
+        scheduler.scheduleAtFixedRate(() -> logAndSave(client, request, dataDir, db, lines), 0, POLLING_INTERVAL_SECONDS, TimeUnit.SECONDS);//polling it eevry 30 seconds
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
             log("Shutting Down");
             scheduler.shutdown();

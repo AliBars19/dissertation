@@ -60,3 +60,10 @@ CREATE TABLE IF NOT EXISTS tflrequests (
     lines TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS line_timestamps (
+    request_id INTEGER NOT NULL REFERENCES tflrequests(request_id),
+    line_id INTEGER NOT NULL REFERENCES lines(line_id),
+    tfl_newest_timestamp TEXT NOT NULL,
+    record_count INTEGER NOT NULL,
+    PRIMARY KEY(request_id,line_id)
+);
