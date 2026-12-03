@@ -104,7 +104,7 @@ public class Main {
                     
                     predictions = Parser.parsePrediction(body);
                     recordCount = predictions.size();
-                    tflNewest = predictions.isEmpty() ? null : predictions.get(0).timestamp();
+                    tflNewest = newestTimestamp(predictions);
                 }
                 catch(JsonProcessingException e){
                     logError("Parse Error: " + e.getClass().getSimpleName());
@@ -209,6 +209,16 @@ public class Main {
             body = new GZIPInputStream(new ByteArrayInputStream(body)).readAllBytes();
         }
         return new String(body, StandardCharsets.UTF_8); 
+    }
+
+    public static String newestTimestamp(List<Prediction> predictions){
+        String newest = null;
+        for(Prediction p : predictions){
+            if(newest == null || Instant.parse(p.timestamp()).isAfter(Instant.parse(newest))){
+                newest = p.timestamp();
+            }
+        }
+        return newest;
     }
 
 }
