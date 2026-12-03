@@ -652,3 +652,57 @@ Status values: `DECIDED`, `PROPOSED` (awaiting my decision or my consultant), `S
   API can reuse its code for calling TfL and its position data. Keeping it a separate service means a
   crash or a deploy of the API can never stop data collection. iOS blocks plain `http` by default
   (App Transport Security), so HTTPS is required.
+
+## D-040: Stopwatch times are read as the middle of the minute, and matched by train number
+- **Date:** 2026-12-03 · **Status:** DECIDED · **Decided by:** me
+- **Decision:** My 28 stopwatch timings (`data/stopwatch.csv`) were written to the minute, not the
+  second, so each one is read as 30 s after the minute I wrote down. The file keeps the minute as I
+  wrote it; the 30 s is added when the timings are loaded. Each timing is matched to the inferred
+  arrival at the same station, in the same direction, of the **same train** (my train number against
+  TfL's `vehicleId`), nearest in time, within 180 s. If no arrival of that train is within 180 s, the
+  timing falls back to the D-036 rule (nearest train of any number) and is flagged. The results also
+  report how often the D-036 rule alone would have picked the same train. This revises D-036.
+- **Alternatives considered:** keeping the minute as written (`:00`); matching by time alone (D-036).
+- **Reasoning:** **[AI-expanded]** A phone clock shows 18:48 from 18:48:00 to 18:48:59, so with `:00`
+  every timing would be 0 to 59 s early and the typical error from rounding alone would be about
+  30 s, the same as criterion 3's pass mark. Reading it as the middle of the minute makes the
+  rounding error -30 to +30 s, typically about 15 s; I also timed each train roughly in the middle of
+  its minute. With up to 30 s of uncertainty, matching by time alone can pick the wrong train when
+  two trains arrive in neighbouring minutes, as at Euston at 16:15 and 16:16 on 1 December. My train
+  numbers fall in the same range as TfL's `vehicleId` (201 to 277), so matching on them removes that
+  risk. Decided before any pilot data was analysed.
+
+## D-041: Stops I made to the logger myself are not gaps for criteria 5
+- **Date:** 2026-12-03 · **Status:** DECIDED · **Decided by:** me
+- **Decision:** Criteria 5 measures whether the logger is reliable, so the gap test only counts gaps
+  the logger caused. Two gaps in the pilot window were caused by me on 19 November and are left out:
+  709 s from 12:36:44 to 12:48:32 UTC, when I stopped the service (`systemctl stop tfl-logger`) to
+  move the database from `~/dissertation/data/` to `~/tfl-data/`, and 324 s from 06:08:37 to
+  06:14:01 UTC, when the VPS rebooted, which is the restart check in `logger/README.md` step 13.
+  Both are listed in the results with their cause. Any future gap is only left out if I record the
+  stop at the time it happens.
+- **Alternatives considered:** counting every gap, which reports criteria 5 as failed because of the
+  move.
+- **Reasoning:** **[AI-expanded]** A gap while the service is stopped on purpose says nothing about
+  whether the logger keeps running on its own. The move is recorded in my AI-use session log at the
+  time (the steps at 12:36, the restart at 12:48), and the pilot copy shows the last request before
+  and the first after. Without these two, the longest gap between successful requests in the pilot
+  window is 90 s, and 73 of 40,288 requests failed (0.18%). This rule was made on 2026-12-03, after
+  I saw the gaps in the pilot copy, and the write-up says so. For the main collection, no planned
+  stops are made between 7 and 20 December; logger changes are deployed before it starts.
+
+## D-042: Criteria 1 and 2 are also reported without the 26 to 27 November strike
+- **Date:** 2026-12-03 · **Status:** DECIDED · **Decided by:** me
+- **Decision:** Criteria 1 and 2 are judged on the whole pilot window. Next to them, the results show
+  a second table with the same two numbers computed without 26 November 10:00 to 28 November 00:00
+  UTC. The go/no-go uses the whole window.
+- **Reasoning:** **[AI-expanded]** An RMT Tube drivers' strike ran from 12:00 on 26 November to
+  11:59 on 27 November (Time Out, 27 November 2026; no source names the Victoria line). In my data,
+  from about 10:00 on 26 November to about 23:00 on 27 November, only about 16 to 20 trains showed at
+  once against 28 to 36 on other weekdays, and every train had a vehicle ID outside 201 to 277. The
+  pilot criteria test whether arrivals can be seen, not whether trains are on time, so a strike only
+  matters through the data it leaves (fewer trains, IDs that change). The period holds 8.5% of the
+  pilot's "At" observations, so even if every stop in it failed, criteria 1 would fall by at most
+  about 8.5 points. Decided before criteria 1 and 2 were computed on the pilot data, so the second
+  table cannot be chosen after seeing which way it goes. It also shows how the method holds up under
+  disruption, which the main study needs.

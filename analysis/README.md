@@ -147,6 +147,31 @@ Each step ends with a check that must pass before I start the next one.
 
 ### C. Pilot
 12. **One run on the pilot window** after 2 December, then the go/no-go write-up in `docs/pilot/`.
+    *Copy (2026-12-03):* `data/vps-2-week-pilot1.db` (461 MB, git-ignored), taken with `.backup`;
+    `PRAGMA integrity_check` returns `ok`. 46,014 requests from 2026-11-17 13:43 to 2026-12-03 14:27
+    UTC. Inside the pilot window: 40,288 requests (32 short of 14 full days, all on 19 November), 73
+    failed, 6,781,596 predictions.
+    *Found while checking the copy, for the run to confirm:*
+    - Longest gap between requests: 709 s, from 12:36:44 to 12:48:32 on 19 November, the day the
+      database was moved to `~/tfl-data/`. Next longest: 324 s, 06:08 the same day (VPS reboot).
+      Both were stops I made, so they are left out of criteria 5 (D-041); after them the longest
+      gap between successful requests is 90 s.
+    - 9.1% of predictions (710,515) use 31 vehicle IDs outside 201 to 277 (`000` to `024`, `627`).
+      Almost all are from about 10:00 on 26 November to midnight on 27 November, and part of
+      21 November: in those hours every train had such an ID, and only about 18 to 21 trains showed
+      at once against about 29 normally. Weekday trains visible per response on 26 and 27 November
+      were about 16 to 20, against 28 to 36 on the other weekdays. This matches an RMT Tube drivers'
+      24-hour strike from 12:00 on 26 November to 11:59 on 27 November, with disruption reported on
+      all lines until about 18:00 on 27 November (Time Out, 27 November 2026; no source names the
+      Victoria line, TfL's own status history not checked). In my data the drop starts at about
+      10:00 on 26 November and lasts until about 23:00 on 27 November. The 21 November switch
+      (18:00 to 23:00) had a normal number of trains, and the only strike that day was on the
+      Piccadilly line, so it looks like an ID change only.
+    - Overnight closures are rarely fully empty: 535 empty responses in the pilot window, against
+      546 in one night of the development data. On 3 of the 10 weeknight mornings, no response was
+      empty (at least 1 or 2 predictions every time).
+    - All 28 stopwatch train numbers, 214 included, appear in TfL's data at that station within
+      5 minutes of the timing, so they are TfL's `vehicleId` (3-character text).
 
 ### D. Main study (after the main collection)
 Prediction error against inferred arrivals, prediction stability, and the lookup-table correction
