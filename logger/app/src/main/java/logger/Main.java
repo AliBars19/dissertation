@@ -20,6 +20,7 @@ public class Main {
     private static final DateTimeFormatter logFormatter = DateTimeFormatter.ofPattern("HH:mm:ss'Z'").withZone(java.time.ZoneOffset.UTC);
 
     private static final int POLLING_INTERVAL_SECONDS = 10;
+    private static final long MIN_FREE_BYTES_FOR_RAW_DATA = 3L * 1024 * 1024 * 1024;//number of bytes in 3gb 
 
     private static int consecutiveFailures = 0;
 
@@ -109,10 +110,17 @@ public class Main {
                 catch(JsonProcessingException e){
                     logError("Parse Error: " + e.getClass().getSimpleName());
                 }
+                
+                boolean writeRaw = shouldWriteRaw(usableBytes(dataDir));
+                if(!writeRaw){
+                    logError("Low disk space so raw file is skipped ");
+                }
 
-                int requestId = db.insertRequest(sentTime.toString(), receivedAt.toString(), response.statusCode(), bytes, recordCount, tflNewest, null, filePath.toString(), lines);
+                int requestId = db.insertRequest(sentTime.toString(), receivedAt.toString(), response.statusCode(), bytes, recordCount, tflNewest, null, writeRaw ? filePath.toString() : null, lines);
 
-                writeRawLine(filePath, requestId, sentTime, body);
+                if(writeRaw){
+                    writeRawLine(filePath, requestId, sentTime, body);
+                }
 
                 if(predictions !=null){
                     db.insertMultiplePredictions(requestId, predictions);
@@ -221,4 +229,13 @@ public class Main {
         return newest;
     }
 
+    public static boolean shouldWriteRaw(long usableBytes){
+        boolean result = usableBytes >= MIN_FREE_BYTES_FOR_RAW_DATA;
+        return result;
+    }
+
+    public static long usableBytes(String dataDir) {
+        long freeSpace = new File(dataDir).getUsableSpace();
+        return freeSpace;
+    }
 }
