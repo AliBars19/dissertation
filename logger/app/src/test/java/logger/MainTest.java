@@ -8,7 +8,16 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.zip.GZIPOutputStream;
+
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.zip.GZIPOutputStream;
 
 public class MainTest {
     private Prediction at(String line, String timestamp){
@@ -64,6 +73,22 @@ public class MainTest {
         List<Prediction> ps = List.of(at("victoria", "2026-12-04T12:00:24.3Z"),
                                       at("victoria", "2026-12-04T12:00:24.32658Z"));
         assertEquals("2026-12-04T12:00:24.32658Z", Main.newestTimestamp(ps));
+    }
+
+    @Test
+    void gzippedBodyIsUnzipped() throws IOException {
+        String json = "[{\"vehicleId\":\"201\"}]";
+        ByteArrayOutputStream zipped = new ByteArrayOutputStream();
+        try (GZIPOutputStream gz = new GZIPOutputStream(zipped)) {
+            gz.write(json.getBytes(StandardCharsets.UTF_8));
+        }
+        assertEquals(json, Main.decodeBytes(zipped.toByteArray(), "gzip"));   
+    }
+
+    @Test
+    void plainBodyPassesThrough() throws IOException {
+        String json = "[]";
+        assertEquals(json, Main.decodeBytes(json.getBytes(StandardCharsets.UTF_8), ""));
     }
 
 }

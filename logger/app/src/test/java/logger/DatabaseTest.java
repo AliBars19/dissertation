@@ -8,6 +8,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -16,6 +17,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import java.sql.PreparedStatement;
 
 class DatabaseTest{
     //in this file we'll be creating 'temporary' databases to work on 
@@ -58,6 +60,34 @@ class DatabaseTest{
         }
     }
 
+    private Prediction on (String line, String timestamp){
+        return new Prediction(
+            "201", 
+            line, 
+            "940GZZLUVIC", 
+            "Victoria Underground Station", 
+            "Southbound - Platform 4",
+            "inbound", 
+            null, 
+            null, 
+            "Brixton", 
+            "At Victoria", 
+            "2026-12-04T12:05:00Z", 
+            timestamp, 60);
+    }
+
+    private String lineValue(String column, String tflLine) throws SQLException {
+        String sql = "SELECT t." + column + " FROM line_timestamps t JOIN lines l USING(line_id) WHERE l.tfl_line = ?";
+        try (Connection con = DriverManager.getConnection("jdbc:sqlite:" + dbFile);
+            PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, tflLine);
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                return rs.getString(1);
+            }
+        }
+    }    
+
     private int newRequest() throws SQLException {
         return db.insertRequest("2026-11-16T12:00:00Z", "2026-11-16T12:00:01Z", 200, 1000, 3,
                 "2026-11-16T11:59:10Z", null, "test.jsonl.gz", "victoria");
@@ -95,6 +125,7 @@ class DatabaseTest{
         assertEquals(3, count("stations"));
         assertEquals(2, count("lines"));
         assertEquals(3, count("platforms"));
+        assertEquals(2, count("line_timestamps"));
     }
 
     @Test
@@ -109,6 +140,22 @@ class DatabaseTest{
 
         assertThrows(RuntimeException.class, () -> db.insertMultiplePredictions(requestId, predictions));
         assertEquals(0, count("tflresponses"));
+        assertEquals(0, count("line_timestamps"));
+    }
+
+    @Test
+    void lineTimestampsPerLine() throws SQLException {
+        List<Prediction> ps = List.of(
+            on("victoria", "2026-12-04T12:00:24.3Z"),
+            on("victoria", "2026-12-04T12:00:24.32658Z"),
+            on("victoria", "2026-12-04T12:00:10Z"),
+            on("central",  "2026-12-04T12:00:05Z"));
+        db.insertMultiplePredictions(newRequest(), ps);
+
+        assertEquals(2, count("line_timestamps"));
+        assertEquals("3", lineValue("record_count", "victoria"));
+        assertEquals("2026-12-04T12:00:24.32658Z", lineValue("tfl_newest_timestamp", "victoria"));
+        assertEquals("1", lineValue("record_count", "central"));
     }
 
 }

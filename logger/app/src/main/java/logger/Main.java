@@ -212,11 +212,14 @@ public class Main {
 
     public static String decodeBody(HttpResponse<byte[]> response) throws IOException{//decodes the zipped file that tfl sends. we unpack it and parse it as usual
         String encodingType = response.headers().firstValue("Content-Encoding").orElse("");
-        byte[] body = response.body();
+        return decodeBytes(response.body(), encodingType); 
+    }
+
+    public static String decodeBytes(byte[] body, String encodingType) throws IOException{
         if(encodingType.equalsIgnoreCase("gzip")){
             body = new GZIPInputStream(new ByteArrayInputStream(body)).readAllBytes();
         }
-        return new String(body, StandardCharsets.UTF_8); 
+        return new String(body, StandardCharsets.UTF_8);
     }
 
     public static String newestTimestamp(List<Prediction> predictions){
