@@ -6,6 +6,7 @@ The pilot logged the Victoria line every 30 seconds from 19 November to 2 Decemb
 was analysed once, on 3 December, with the pipeline in `analysis/` (step 12), against the criteria in
 `README.md` that I fixed before any pilot data was analysed. All five criteria pass, so the main
 collection goes ahead on all 11 lines from 7 to 20 December (D-020), polling every 10 seconds (D-032).
+**Update 2026-12-04:** the window moved to 5 December 00:00 to 19 December 00:00 UTC (D-044).
 
 ## Data
 - **Copy:** `data/vps-2-week-pilot1.db`, taken on 2026-12-03 with SQLite's `.backup` while the logger
@@ -107,7 +108,8 @@ train for 3 of the 28 (trains 235, 211 and 213).
 ## Before the main collection
 1. Logger on all 11 lines, polling every 10 s, asking for gzip, storing TfL's timestamp per
    prediction, and a storage plan that fits the VPS; deployed and checked before 7 December.
-2. No planned stops of the logger from 7 to 20 December (D-041).
+   Done 2026-12-04: deployed at about 16:39 UTC and checked (D-044).
+2. No planned stops of the logger from 7 to 20 December (D-041); now 5 to 19 December (D-044).
 3. Re-time 20 or more trains to the second during the collection.
 
 ## All-lines test before the main collection (2026-12-03)

@@ -277,6 +277,8 @@ Status values: `DECIDED`, `PROPOSED` (awaiting my decision or my consultant), `S
 - **Update 2026-11-19:** The two weeks are 2026-12-07 00:00 to 2026-12-20 23:59 UTC, all 11 Tube lines,
   if the pilot's go/no-go passes (D-027). Switching to all lines is one change to `LOGGER_LINES` in
   `~/tfl-logger.env` and a restart. The stopwatch sample for this dataset is taken inside these two weeks.
+- **REVISED 2026-12-04:** The two weeks are now 2026-12-05 00:00 to 2026-12-19 00:00 UTC (end not
+  included), D-044. Still 14 full days with every day of the week twice.
 
 ## D-021: Logged trains are replayed through an API on my VPS
 - **Date:** 2026-11-06 · **Status:** DECIDED · **Decided by:** me
@@ -727,3 +729,52 @@ Status values: `DECIDED`, `PROPOSED` (awaiting my decision or my consultant), `S
   December; if free space falls below 3 GB during the collection, raw files stop first and the
   database keeps going. One timestamp row per line instead of a column on every prediction, because a
   response holds at most 2 distinct TfL timestamps, so a column would add about 50% to the database.
+
+## D-044: The main collection runs from 5 to 19 December, on a logger already running
+- **Date:** 2026-12-04 · **Status:** DECIDED · **Decided by:** me
+- **Context:** I deployed the main-collection build to the VPS on 4 December at about 16:39 UTC as
+  the smoke run (D-043). The first checks passed: requests exactly 10 s apart, HTTP 200, a raw file
+  for each request, 11 `line_timestamps` rows per request adding up to the request's prediction count.
+- **Decision:** I leave the logger running and the main dataset is the window 2026-12-05 00:00 to
+  2026-12-19 00:00 UTC (end not included), instead of wiping the smoke-run data and starting again on
+  7 December. Data logged before 5 December stays in the database and is left out by the window, the
+  same way the pilot window started on 19 November with the logger already running since 17 November.
+  The dates for no planned stops (D-041) and for storing everything (D-043) move with the window.
+- **Alternatives considered:** wiping the smoke run and restarting on 6 December evening for a
+  7 December start (the old plan); starting the window on 6 December 00:00 for a day of buffer.
+- **Reasoning:** No stop, wipe and restart just before a collection that cannot be repeated, the
+  build that starts the collection is the one already checked running, and the collection ends two
+  days earlier. **[AI-expanded]** 14 full days from a Saturday still give every day of the week
+  twice, which is what D-020 needs to build on week 1 and test on week 2. The cost is disk: with
+  about 7.35 hours before the window, the disk holds about 343 hours by 19 December instead of 336,
+  so the smoke-run pass mark from D-043 tightens from 113 to about 111 MB an hour
+  (38,000 MB / 343 h). Anything that needs a restart (a pending reboot, or switching to storing new
+  data only if the smoke run fails) has to happen before 5 December 00:00.
+- **Consequences:** The analysis window for the main study is `2026-12-05T00:00:00Z` to
+  `2026-12-19T00:00:00Z`. The daily timetable saver (D-029) is not built yet, so the first days of
+  the window may have no saved timetable; those days are labelled, not dropped.
+
+## D-045: Service status is logged every minute, alongside the daily timetable
+- **Date:** 2026-12-04 · **Status:** DECIDED · **Decided by:** me
+- **Context:** SQ2 asks how prediction error varies with service status, but nothing was collecting
+  it, and TfL's `/Line/Mode/tube/Status` only gives the status at the moment it is asked, with no
+  history. The timetable saver (D-029) was also not built yet, and the window now starts on
+  5 December (D-044).
+- **Decision:** One small Python program of my own, `snapshots/snapshots.py`, separate from the
+  logger and run by cron on the VPS. Every minute it saves the Tube service status
+  (`/Line/Mode/tube/Status`) to hourly files in `~/tfl-data/status/`. Once a day at 03:00 UTC it
+  saves each line's route list (`/Line/{id}/Route`) and the timetable from every station where a
+  regular route starts (`/Line/{id}/Timetable/{stopId}`) to `~/tfl-data/timetables/{date}/`. Both
+  start on 4 December, before the window. Responses are saved as sent; parsing is analysis work.
+- **Alternatives considered:** inferring disruption from my own data (fewer trains, changed vehicle
+  IDs, as in the strike); dropping service status from SQ2; a hand-written list of two ends per line
+  (D-029's 22 requests).
+- **Reasoning:** **[AI-expanded]** Status cannot be fetched afterwards, so any day not logged is lost
+  for SQ2. Inferring it from my own data would measure disruption with the same data whose accuracy
+  it is meant to explain. Every minute is 1,440 requests a day against a limit of 500 a minute, and
+  roughly 100 to 200 MB over two weeks. Taking the starting stations from TfL's route list covers
+  branches and short routes (Northern, District, Metropolitan) without a list I could get wrong.
+- **Consequences:** Answers the open item "service status: which source, and at what granularity?"
+  in `docs/research-question.md`. Replaces D-029's start date of 7 December and its "both ends"
+  request list.
+

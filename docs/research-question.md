@@ -44,4 +44,5 @@ numbered last so that SQ1 to SQ4 keep the numbers they have in the PDD.
 - [ ] "Stable": how is wobble measured between successive predictions for the same train?
 - [ ] "Prediction horizon": minutes-to-arrival at the time the prediction was made?
 - [ ] "Actual arrival": the inferred event from `currentLocation` (D-002, D-014), with what precision?
-- [ ] "Service status": which source, and at what granularity?
+- [x] "Service status": which source, and at what granularity? TfL's `/Line/Mode/tube/Status`, saved
+  every minute from 4 December 2026 (D-045).
