@@ -42,15 +42,15 @@ public class Main {
                 System.exit(1);
             }
             }
-
         if (dataDir == null || dataDir.isEmpty()) {//guard to safely pull data dir from env
             System.err.println("Error: LOGGER_DATA_DIR has failed");
             System.exit(1);}
-
         if (dbFilePath == null || dbFilePath.isEmpty()) {//guard to safely pull db file path from env
             System.err.println("Error: DB_FILE_PATH has failed");
             System.exit(1);}
-        Database db = new Database(dbFilePath);
+        
+        
+            Database db = new Database(dbFilePath);
         
         HttpClient client = HttpClient.newBuilder().connectTimeout(java.time.Duration.ofSeconds(10)).build();//testing a fetch, victoria line seems most reliable so its the one that we are going to be testing i beliebve this was in the decisions log aready at some point
         HttpRequest request = HttpRequest.newBuilder()
@@ -61,11 +61,20 @@ public class Main {
         
         ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor();//scheduler that we are gna be using to poll the func logandsave
         scheduler.scheduleAtFixedRate(() -> logAndSave(client, request, dataDir, db, lines), 0, POLLING_INTERVAL_SECONDS, TimeUnit.SECONDS);//polling it eevry 30 seconds
+            
+        final String apiKey = key;
+
+        ScheduledExecutorService snapshotScheduler = Executors.newSingleThreadScheduledExecutor();
+        snapshotScheduler.scheduleAtFixedRate(() -> Timetable.saveStatus(client, apiKey, dataDir, Instant.now()), 0,60,TimeUnit.SECONDS);
+        snapshotScheduler.scheduleAtFixedRate(() -> Timetable.saveTimetables(client, apiKey, dataDir, Instant.now()), 0,24,TimeUnit.HOURS);
+
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
             log("Shutting Down");
             scheduler.shutdown();
+            snapshotScheduler.shutdown();
             try{
                 scheduler.awaitTermination(15, TimeUnit.SECONDS);
+                snapshotScheduler.awaitTermination(15, TimeUnit.SECONDS);
                 db.close();
             }
             catch(InterruptedException | SQLException e){
