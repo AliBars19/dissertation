@@ -17,7 +17,6 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import java.sql.PreparedStatement;
 
 class DatabaseTest{
     //in this file we'll be creating 'temporary' databases to work on 

@@ -732,6 +732,8 @@ Status values: `DECIDED`, `PROPOSED` (awaiting my decision or my consultant), `S
 
 ## D-044: The main collection runs from 5 to 19 December, on a logger already running
 - **Date:** 2026-12-04 · **Status:** DECIDED · **Decided by:** me
+- **REVISED 2026-12-07:** withdrawn before it took effect. The window did not start on 5 December,
+  because the status and timetable saving (D-045) was not built in time; see D-046.
 - **Context:** I deployed the main-collection build to the VPS on 4 December at about 16:39 UTC as
   the smoke run (D-043). The first checks passed: requests exactly 10 s apart, HTTP 200, a raw file
   for each request, 11 `line_timestamps` rows per request adding up to the request's prediction count.
@@ -760,9 +762,10 @@ Status values: `DECIDED`, `PROPOSED` (awaiting my decision or my consultant), `S
   it, and TfL's `/Line/Mode/tube/Status` only gives the status at the moment it is asked, with no
   history. The timetable saver (D-029) was also not built yet, and the window now starts on
   5 December (D-044).
-- **Decision:** One small Python program of my own, `snapshots/snapshots.py`, separate from the
-  logger and run by cron on the VPS. Every minute it saves the Tube service status
-  (`/Line/Mode/tube/Status`) to hourly files in `~/tfl-data/status/`. Once a day at 03:00 UTC it
+- **Decision:** Helper methods in `logger/app/src/main/java/logger/Timetable.java`, called from the
+  logger's `Main` the way it calls `Database` and `Parser`, on a second scheduler thread of their own
+  so they never delay the 10-second polling. Each helper catches its own errors. Every minute it saves the Tube service status
+  (`/Line/Mode/tube/Status`) to hourly files in `~/tfl-data/status/`. Once a day (from logger start) it
   saves each line's route list (`/Line/{id}/Route`) and the timetable from every station where a
   regular route starts (`/Line/{id}/Timetable/{stopId}`) to `~/tfl-data/timetables/{date}/`. Both
   start on 4 December, before the window. Responses are saved as sent; parsing is analysis work.
@@ -774,7 +777,28 @@ Status values: `DECIDED`, `PROPOSED` (awaiting my decision or my consultant), `S
   it is meant to explain. Every minute is 1,440 requests a day against a limit of 500 a minute, and
   roughly 100 to 200 MB over two weeks. Taking the starting stations from TfL's route list covers
   branches and short routes (Northern, District, Metropolitan) without a list I could get wrong.
+  Java inside the logger rather than a separate Python script, so the collection code is in one
+  language and one program, reusing `Main`'s date formats, HTTP client and gzip decoding. The cost:
+  any later fix to these helpers needs a logger restart, so it is deployed with a restart before
+  5 December 00:00, and a fix after that would be a planned stop inside the window (D-041).
 - **Consequences:** Answers the open item "service status: which source, and at what granularity?"
   in `docs/research-question.md`. Replaces D-029's start date of 7 December and its "both ends"
   request list.
+
+## D-046: The main collection starts only once status and timetable saving runs
+- **Date:** 2026-12-07 · **Status:** DECIDED · **Decided by:** me
+- **Context:** The status and timetable helpers (D-045) were not finished on 4 December, so the
+  5 December start (D-044) did not happen. The logger has kept running on all 11 lines since
+  4 December about 16:39 UTC.
+- **Decision:** The 14-day window starts at the first 00:00 UTC after the build with `Timetable.java`
+  is deployed and checked on the VPS, and ends 14 days later (end not included). The exact dates are
+  added here when it starts. The data logged since 4 December is outside the window.
+- **Reasoning:** SQ2 needs service status and SQ5 needs the timetable for every day of the window;
+  status cannot be fetched afterwards. **[AI-expanded]** Deploying the helpers needs a logger
+  restart anyway (D-045), so the reason in D-044 for not restarting no longer holds. The data since
+  4 December is measured for storage (D-043) and then deleted at the restart, because 2.5 days of it
+  (about 6 GB at the estimated 101 MB an hour) plus 14 days (about 34 GB) would pass the 39 GB at
+  which the 3 GB raw-file guard starts. Starting on 8 December ends on 22 December, which reaches into
+  the school Christmas holidays in week 2; train services are normal until about 24 December, but
+  demand and crowding differ, which I note as a limit when comparing week 1 with week 2 (D-020).
 
