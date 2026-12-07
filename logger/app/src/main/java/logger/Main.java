@@ -15,9 +15,9 @@ import java.util.zip.GZIPInputStream;
 
 public class Main {
 
-    private static final DateTimeFormatter folderFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd").withZone(java.time.ZoneOffset.UTC);//so for these two var's we get the current times because our design is going to be that raw data is split on an hourly basis with one folder containng an hours worth of raw data right, so this sets that up
-    private static final DateTimeFormatter fileFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH'Z'").withZone(java.time.ZoneOffset.UTC);
-    private static final DateTimeFormatter logFormatter = DateTimeFormatter.ofPattern("HH:mm:ss'Z'").withZone(java.time.ZoneOffset.UTC);
+    public static final DateTimeFormatter folderFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd").withZone(java.time.ZoneOffset.UTC);//so for these two var's we get the current times because our design is going to be that raw data is split on an hourly basis with one folder containng an hours worth of raw data right, so this sets that up
+    public static final DateTimeFormatter fileFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH'Z'").withZone(java.time.ZoneOffset.UTC);
+    public static final DateTimeFormatter logFormatter = DateTimeFormatter.ofPattern("HH:mm:ss'Z'").withZone(java.time.ZoneOffset.UTC);
 
     private static final int POLLING_INTERVAL_SECONDS = 10;
     private static final long MIN_FREE_BYTES_FOR_RAW_DATA = 3L * 1024 * 1024 * 1024;//number of bytes in 3gb 
@@ -202,11 +202,11 @@ public class Main {
 
     //these two helper functions are going to be so logs are a litle more readable and clean up some code in the body of logandsave and in main aswell.
 
-    private static void log(String message){
+    public static void log(String message){
         System.out.println("[" + logFormatter.format(Instant.now())+"] " + message);
     }
 
-    private static void logError(String message){
+    public static void logError(String message){
         System.err.println("[" + logFormatter.format(Instant.now())+"] " + message);
     }
 
