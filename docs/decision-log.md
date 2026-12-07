@@ -793,6 +793,12 @@ Status values: `DECIDED`, `PROPOSED` (awaiting my decision or my consultant), `S
 - **Decision:** The 14-day window starts at the first 00:00 UTC after the build with `Timetable.java`
   is deployed and checked on the VPS, and ends 14 days later (end not included). The exact dates are
   added here when it starts. The data logged since 4 December is outside the window.
+- **Dates (2026-12-07):** deployed on 7 December, logger restarted 16:01 UTC with a fresh database;
+  the first timetable run saved 36 files with 0 failures. The window is **2026-12-08 00:00 to
+  2026-12-22 00:00 UTC** (end not included); analysis window `2026-12-08T00:00:00Z` to
+  `2026-12-22T00:00:00Z`. The data from 4 to 7 December was deleted before it was measured, so the
+  storage check (D-043) uses the first hours of the new build instead: at most about 110 MB an hour
+  (38,000 MB over the 344 hours from the restart to 22 December).
 - **Reasoning:** SQ2 needs service status and SQ5 needs the timetable for every day of the window;
   status cannot be fetched afterwards. **[AI-expanded]** Deploying the helpers needs a logger
   restart anyway (D-045), so the reason in D-044 for not restarting no longer holds. The data since
