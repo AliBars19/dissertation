@@ -35,7 +35,7 @@ public class Timetable {//LAST MINUTE ADDITION i completely forgot about this un
 
     public static void saveTimetables(HttpClient client, String key, String dataDir, Instant now){
         String folder = dataDir + "/timetables/" + Main.folderFormatter.format(now);
-        new File(folder).mkdirs();
+        
         int saved = 0;
         int failed = 0;
 
@@ -48,54 +48,22 @@ public class Timetable {//LAST MINUTE ADDITION i completely forgot about this un
                     continue;//skips everythigg else;
                 }
                 String routeBody = Main.decodeBody(route);
-                try(Writer writer = 
-                        new OutputStreamWriter(
-                        new GZIPOutputStream(
-                        new FileOutputStream(
-                            folder + "/" + line + "_route.json.gz", false//THE WAY WERE GOING TO SAVE THE FILE OF THE TIMETABLE
-                        )),StandardCharsets.UTF_8))
-                        
-                        {
-                    writer.write(routeBody); 
-                }
-
-                JsonNode root = new ObjectMapper().readTree(routeBody);
-                if(root.isArray()){ 
-                    root = root.path(0);
-                }
-                Set<String> starts = new TreeSet<>();
-
-                for(JsonNode sec : root.path("routeSections")){
-                    String origin = sec.path("originator").asText("");
-                    if(!origin.isEmpty()){
-                        starts.add(origin);
-                    }
-                }
-
-                for(String stop : starts){
+                
+                //THE WAY WERE GOING TO SAVE THE FILE OF THE TIMETABLE
+                writeGunzip(folder,line  + "_route.json.gz",routeBody, false);
+                
+                for(String stop : routeStarts(routeBody)){
                     HttpResponse<byte[]> timetable = fetch(client, "/Line/" + line + "/Timetable/" + stop , key);
                     
                     if(timetable.statusCode() == 200){
-                        try(Writer writer = 
-                                new OutputStreamWriter(
-                                new GZIPOutputStream(
-                                new FileOutputStream(
-                                    folder + "/" + line + "_" + stop + ".json.gz", false//THE WAY WERE GOING TO SAVE THE FILE OF THE TIMETABLE
-                                )),StandardCharsets.UTF_8))
-                                
-                                {
-                            writer.write(Main.decodeBody(timetable)); 
-                        }
+                        writeGunzip(folder, line + "_" + stop + ".json.gz", (Main.decodeBody(timetable)), false);                        
                         saved++;
                     }
-
                     else{
                         failed++;
                         Main.logError(line + " timetable from " + stop + ": HTTP " + timetable.statusCode());
                     }
                 }
-
-
             }
             catch(Exception e){
                 failed++;
@@ -105,5 +73,35 @@ public class Timetable {//LAST MINUTE ADDITION i completely forgot about this un
 
         }    
         Main.log("Timetables: " + saved + " saved, " + failed + " failed");
+    }
+
+    public static void writeGunzip(String folder, String fileName, String text, boolean append) throws IOException {
+        new File(folder).mkdirs(); //mkdirs makes directory if not exists, w linux. idek if its just linuznbut ye.
+        try(Writer writer = 
+            new OutputStreamWriter(
+            new GZIPOutputStream(
+            new FileOutputStream(
+                folder + "/" +  fileName, append//THE WAY WERE GOING TO SAVE THE FILE OF THE TIMETABLE
+                )),StandardCharsets.UTF_8))
+                                
+                {
+            writer.write(text); 
+        }
+    }
+
+    public static Set<String> routeStarts(String routeBody) throws IOException{
+        JsonNode root = new ObjectMapper().readTree(routeBody);
+        if(root.isArray()){ 
+            root = root.path(0);
+        }
+        Set<String> starts = new TreeSet<>();
+
+        for(JsonNode sec : root.path("routeSections")){
+            String origin = sec.path("originator").asText("");
+            if(!origin.isEmpty()){
+                starts.add(origin);
+            }
+        }
+        return starts;
     }
 }
