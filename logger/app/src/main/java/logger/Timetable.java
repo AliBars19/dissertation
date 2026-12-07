@@ -75,6 +75,32 @@ public class Timetable {//LAST MINUTE ADDITION i completely forgot about this un
         Main.log("Timetables: " + saved + " saved, " + failed + " failed");
     }
 
+    public static void saveStatus(HttpClient client, String key, String dataDir, Instant now){
+        String folder = dataDir + "/status/" + Main.folderFormatter.format(now);
+        String fileName = Main.fileFormatter.format(now) + ".jsonl.gz";
+
+        try {
+            HttpResponse<byte[]> response = fetch(client, "/Line/Mode/tube/Status", key);
+            String body = " ";
+            if(response.statusCode() == 200){
+                body = Main.decodeBody(response);
+            }
+            else{
+                body = "null";
+                Main.logError("Status: HTTP " + response.statusCode());
+            }
+            
+            String line = """
+                {"fetched_at":"%s",   "http_status": %d,   "response_body":%s}"""
+                .formatted(now,response.statusCode(),body);
+
+            writeGunzip(folder, fileName, line + "\n", true);
+        }
+        catch(Exception e){
+            Main.logError("Status failed: " + e.getClass().getSimpleName());
+        }
+    }
+
     public static void writeGunzip(String folder, String fileName, String text, boolean append) throws IOException {
         new File(folder).mkdirs(); //mkdirs makes directory if not exists, w linux. idek if its just linuznbut ye.
         try(Writer writer = 
