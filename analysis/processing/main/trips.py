@@ -1,7 +1,7 @@
 import pandas
 
-from processing.trails import majority
-from processing.trails import STATE_RANKING
+from processing.common.positions import majority
+from processing.common.positions import STATE_RANKING
 
 def split_clashes(matched):# d53 is utilised where one id used by two trains at once is split by direction while the clash lasts
     matched = matched.copy()

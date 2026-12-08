@@ -1,4 +1,4 @@
-from processing.routes import load_routes
+from processing.main.routes import load_routes
 
 SHARED_LINES=[
     "circle",

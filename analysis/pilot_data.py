@@ -4,39 +4,39 @@ from pathlib import Path
 
 #constant imports
 
-from processing.trails import VICTORIA_NORTH_TO_SOUTH as VNS
-from processing.trails import VICTORIA_SOUTH_TO_NORTH as VSN
+from processing.pilot.trails import VICTORIA_NORTH_TO_SOUTH as VNS
+from processing.pilot.trails import VICTORIA_SOUTH_TO_NORTH as VSN
 
 #processing imports
 
-from processing.load import load_requests as llr
-from processing.load import load_predictions as llp
+from processing.pilot.load import load_requests as llr
+from processing.pilot.load import load_predictions as llp
 
-from processing.health import failure_rate as hfr
-from processing.health import longest_gap as hlg
-from processing.health import empty_runs as her
+from processing.pilot.health import failure_rate as hfr
+from processing.pilot.health import longest_gap as hlg
+from processing.pilot.health import empty_runs as her
 
-from processing.freshness import label_freshness as flf
-from processing.freshness import update_interval as fui
-from processing.freshness import fresh_predictions as ffp
+from processing.common.freshness import label_freshness as flf
+from processing.common.freshness import update_interval as fui
+from processing.common.freshness import fresh_predictions as ffp
 
-from processing.locations import list_locations as lll
-from processing.locations import add_states as las
-from processing.locations import add_station_ids as lasi
+from processing.common.locations import list_locations as lll
+from processing.common.locations import add_states as las
+from processing.pilot.stations import add_station_ids as lasi
 
-from processing.trails import build_trails as tbt
-from processing.trails import drop_backwards as tdb
+from processing.pilot.trails import build_trails as tbt
+from processing.pilot.trails import drop_backwards as tdb
 
-from processing.arrivals import infer_arrivals as aia
-from processing.arrivals import terminus_arrivals as ata
+from processing.pilot.arrivals import infer_arrivals as aia
+from processing.pilot.arrivals import terminus_arrivals as ata
 
-from processing.criteria import criteria_1_and_2 as cc1a2
-from processing.criteria import criteria3 as sc3
-from processing.criteria import without_period as cwp
-from processing.criteria import STRIKE_PERIOD
+from processing.common.criteria import criteria_1_and_2 as cc1a2
+from processing.common.criteria import criteria3 as sc3
+from processing.common.criteria import without_period as cwp
+from processing.common.criteria import STRIKE_PERIOD
 
-from processing.stopwatch import load_stopwatch as sls
-from processing.stopwatch import match_stopwatch as sms
+from processing.pilot.stopwatch import load_stopwatch as sls
+from processing.pilot.stopwatch import match_stopwatch as sms
 
 
 #presenting imports

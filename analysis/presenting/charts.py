@@ -5,7 +5,7 @@ import matplotlib.pyplot as pyp
 import matplotlib.ticker as pf
 import matplotlib.dates as md
 
-from processing.trails import VICTORIA_NORTH_TO_SOUTH
+from processing.pilot.trails import VICTORIA_NORTH_TO_SOUTH
 
 BLUE = "#0084ff"
 MUTED = "#666666"

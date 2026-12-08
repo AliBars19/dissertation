@@ -1,35 +1,35 @@
 import pandas
 
-from processing.load import load_line_freshness
-from processing.load import load_line_predictions
-from processing.load import load_station_names
+from processing.main.load import load_line_freshness
+from processing.main.load import load_line_predictions
+from processing.main.load import load_station_names
 
-from processing.locations import add_states
+from processing.common.locations import add_states
 
-from processing.vehicles import drop_placeholder_ids
-from processing.vehicles import id_checks
+from processing.main.vehicles import drop_placeholder_ids
+from processing.main.vehicles import id_checks
 
-from processing.routes import load_routes
-from processing.routes import add_route_station_ids
-from processing.routes import order_check
+from processing.main.routes import load_routes
+from processing.main.routes import add_route_station_ids
+from processing.main.routes import order_check
 
-from processing.shared import SHARED_LINES
-from processing.shared import route_ends
-from processing.shared import real_lines
+from processing.main.shared import SHARED_LINES
+from processing.main.shared import route_ends
+from processing.main.shared import real_lines
 
-from processing.trips import split_clashes
-from processing.trips import train_moments
-from processing.trips import add_trips
-from processing.trips import add_progress
-from processing.trips import drop_backwards_trips
-from processing.trips import route_arrivals
-from processing.trips import route_terminus_arrivals
+from processing.main.trips import split_clashes
+from processing.main.trips import train_moments
+from processing.main.trips import add_trips
+from processing.main.trips import add_progress
+from processing.main.trips import drop_backwards_trips
+from processing.main.trips import route_arrivals
+from processing.main.trips import route_terminus_arrivals
 
-from processing.criteria import criteria_1_and_2
+from processing.common.criteria import criteria_1_and_2
 
-from processing.errors import link_predictions
-from processing.errors import usable_errors
-from processing.errors import horizon_table
+from processing.main.errors import link_predictions
+from processing.main.errors import usable_errors
+from processing.main.errors import horizon_table
 
 def day_windows(start, end, margin):# this locks in the window that were gna analyse but i added 30 mins either side so trains that cross over midnight arent left hanging or cut midway.
     days = pandas.date_range(pandas.Timestamp(start), pandas.Timestamp(end), freq="D", inclusive="left")

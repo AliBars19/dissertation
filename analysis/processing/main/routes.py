@@ -1,7 +1,7 @@
 import json 
 import re
 
-from processing.trails import majority
+from processing.common.positions import majority
 
 def load_routes(folder, line):# loads every possible route for each train
     routes = []

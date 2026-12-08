@@ -1,3 +1,6 @@
+from processing.common.positions import majority
+from processing.common.positions import STATE_RANKING
+
 #THIS DECIDES THE ORDER OF TRAINS AND HOW WERE GOING TO HAVE ONE UNIFIED DIRECTION
 
 #^^ i just rememberd we deadass have a direction column smh
@@ -41,19 +44,6 @@ VICTORIA_SOUTH_TO_NORTH = [
     "940GZZLUBLR",   # Blackhorse Road
     "940GZZLUWWL",   # Walthamstow Central
 ]
-
-STATE_RANKING = {
-    "BETWEEN": 1,
-    "ARRIVING": 2,
-    "AT": 3,
-    "DEPARTED": 4
-}
-
-def majority(positions):
-    counts = positions.value_counts()
-    if len(counts) == 0:
-        return None
-    return counts.index[0]
 
 def build_trails(located):
     rows = located[located["state"].notna()].copy()
