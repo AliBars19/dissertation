@@ -22,6 +22,8 @@ db_path = "/home/alibars/Downloads/UNI/Year 3/dissertation/data/day1.db"
 
 MARGIN = pandas.Timedelta(minutes=30)
 
-share = wfs(db_path, LINES, start, end, MARGIN)
+share,unparsed = wfs(db_path, LINES, start, end, MARGIN)
 print("share parsed")
 print(share)
+print(unparsed)
+

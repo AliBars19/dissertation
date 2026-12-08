@@ -218,6 +218,7 @@ that must pass before I start the next one.
 16. **Position text on all lines.** Every distinct text on day 1 listed per line; the parser extended
     for the new forms (Leaving, Arriving At, Around, North/South of, "X Platform 3", Kennington Loop
     and Reversing). Check: 99% or more of predictions parsed; the rest listed.
+    **(DONE 2026-12-08)** Unparsed 0.00% on all 11 lines with the extended parser.
     **Day 1 (2026-12-08, 00:00 to 10:05):** 79 kinds of text were not parsed by the pilot parser
     (1.3% of predictions). With the extended parser, the unparsed share is 0.00% on 10 lines and 0.11%
     on the Circle line before the lowercase "sidings" fix, which covers that last text. "Leaving X" is
@@ -230,6 +231,15 @@ that must pass before I start the next one.
     line's full station list.
 17. **Vehicle IDs.** `000` left out as a placeholder; a check that an ID stays with one train on each
     line (D-022). Check: share of predictions left out, per line.
+    **Day 1 (2026-12-08, 00:00 to 10:05), measured by the AI before my code ran:** predictions from
+    trains with ID `000`: Metropolitan 38.6% (about a third of those in sidings), Jubilee 19.9% (82% of
+    them between 06:00 and 08:00, so TfL lost the Jubilee IDs for about two hours), Hammersmith & City
+    1.3% (mostly Barking Sidings), District 0.2%, all other lines 0%. Bakerloo has IDs with letters
+    (5D68, 3S01 and others, 7.7% of its predictions, mostly at Willesden Junction and further north,
+    where it shares track with National Rail); kept as their own trains. One train's predictions in the
+    same response disagree on its position in 1% to 23% of cases, which the majority rule from the
+    pilot settles. On the Circle line, one train's predictions disagree on its **direction** in 50.7% of
+    cases (2.6% or less elsewhere), so the Circle line cannot use TfL's direction field (step 18).
 18. **Station order per branch, and the Circle line check.** Station order from TfL's
     `/Line/{id}/Route/Sequence/{inbound|outbound}`, fetched once and kept as small static files. Parsed
     station names are matched against the line's full station list from these files rather than the

@@ -836,6 +836,10 @@ Status values: `DECIDED`, `PROPOSED` (awaiting my decision or my consultant), `S
   found exactly its two ends (Edgware Road and Hammersmith). **[AI-expanded]** If TfL's `direction`
   field flips at Edgware Road, the existing rule that a direction change starts a new trip already
   splits the run there; the count in step 18 shows which.
+- **Update 2026-12-08:** On day 1, one Circle train's predictions in the same response disagree on
+  its direction in 50.7% of cases, so TfL's `direction` field cannot place a Circle train on its
+  station order or split its trips. Step 18 works the Circle line's order out from its run of
+  stations and its destination instead.
 
 ## D-049: The correction table uses every factor known when a prediction is made
 - **Date:** 2026-12-08 · **Status:** DECIDED · **Decided by:** me
