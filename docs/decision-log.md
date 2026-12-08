@@ -933,3 +933,19 @@ Status values: `DECIDED`, `PROPOSED` (awaiting my decision or my consultant), `S
   **[AI-expanded]** Splitting only inside the clash window avoids cutting ordinary trips, since a
   train's direction and destination change legitimately when it turns round.
 
+## D-054: Trips are split by destination, and impossible jumps are ignored
+- **Date:** 2026-12-08 · **Status:** DECIDED · **Decided by:** me
+- **Decision:** In the main study a trip ends when the train's destination changes or it is unseen for
+  over 10 minutes, instead of when its direction changes. Each trip takes the route that holds its
+  destination and most of its stations in order. A station on the route twice (Edgware Road on the
+  Circle, D-048) counts at the visit nearest the train's last place. An update more than 3 stations
+  ahead of the last one, plus one station a minute, is ignored as a wrong match. The terminus rule
+  of the pilot uses a change of destination for the turn.
+- **Alternatives considered:** the pilot's direction-based trips; no limit on jumps.
+- **Reasoning:** I agree these are the only versions that work on every line. **[AI-expanded]** On
+  day 1 the Circle's direction disagrees within a train 50.7% of the time and the Waterloo & City has
+  no direction 95.6% of the time, while a destination is missing no more often than a direction on
+  any line. Without the jump limit, "Departed Paddington" on the Circle was read as the other
+  Paddington station, 27 stations on, and 16.8% of Circle updates were dropped as backwards; with it,
+  1.8%. The limit still allows 12 stations after a 9-minute gap.
+

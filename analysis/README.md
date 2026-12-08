@@ -280,6 +280,26 @@ that must pass before I start the next one.
     train's stations. Check: criteria 1 and 2 per line on day 1; a line under 80% is flagged and
     looked into before going on (R-01 per line); the share of arrivals with a bracket over 60 s,
     which are left out of the error measures (D-051), per line.
+    **(DONE 2026-12-08)** My run gave the same numbers as below; the method changes are D-054.
+    **Method notes (2026-12-08) [AI-expanded]:** a trip ends when the train's destination changes or
+    it is unseen for over 10 minutes; the pilot used `direction`, which the Circle (50.7% disagreeing)
+    and the Waterloo & City (missing 95.6% of the time) cannot support, while a destination is missing
+    no more often than a direction on any line. Each trip takes the route that holds its destination
+    and most of its stations in order. A station on the route twice (Edgware Road on the Circle,
+    D-048) counts at the visit nearest the train's last place. An update more than 3 stations ahead of
+    the last one, plus one station a minute, is ignored as a wrong match; without this rule, "Departed
+    Paddington" on the Circle was read as the other Paddington station and 16.8% of Circle updates
+    were dropped as backwards (1.8% with it).
+    **Day 1 (2026-12-08, 00:00 to 10:05), measured by the AI before my code ran:** criteria 1 (bracket
+    90 s or less) 91.1% (District) to 99.0% (Circle) on 10 lines, median bracket (criteria 2) 40 to
+    41 s; arrivals with a bracket over 60 s (left out of the error measures) 9.8% (Jubilee) to 19.9%
+    (Bakerloo). **The Waterloo & City fails:** 30.4% and a 240 s median, because its trains are shown
+    "Between Waterloo and Bank" for most of the 4-minute run; its arrivals mostly fall out of the
+    error measures through D-051. Updates dropped as backwards: 0.1% (Victoria) to 5.3%
+    (Metropolitan). Clashes (D-053): Metropolitan 154, Jubilee 95, Bakerloo 86, others 10 or fewer;
+    the same-direction ones (Metropolitan 57, Bakerloo 34, Jubilee 23) look like one train being
+    re-routed (for example Stanmore and Wembley Park, both ahead of it on the same route), and stay
+    one train because splitting is by direction.
 20. **Prediction error** (D-047), against arrivals bracketed to 60 s or less (D-051). Check: a few predictions traced by hand against the trail.
 21. **Stability** (D-047).
 22. **Service status (SQ2, D-045).** Each prediction gets its line's status at that moment (the latest

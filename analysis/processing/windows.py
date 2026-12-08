@@ -17,6 +17,16 @@ from processing.shared import SHARED_LINES
 from processing.shared import route_ends
 from processing.shared import real_lines
 
+from processing.trips import split_clashes
+from processing.trips import train_moments
+from processing.trips import add_trips
+from processing.trips import add_progress
+from processing.trips import drop_backwards_trips
+from processing.trips import route_arrivals
+from processing.trips import route_terminus_arrivals
+
+from processing.criteria import criteria_1_and_2
+
 def day_windows(start, end, margin):# this locks in the window that were gna analyse but i added 30 mins either side so trains that cross over midnight arent left hanging or cut midway.
     days = pandas.date_range(pandas.Timestamp(start), pandas.Timestamp(end), freq="D", inclusive="left")
     return [(day, day - margin, day + pandas.Timedelta(days=1) + margin) for day in days]
@@ -70,6 +80,15 @@ def fresh_share(db_path,sequences, lines, start, end, margin):#hiys function ana
             matched = add_route_station_ids(followed, routes, names)
             placed = matched[matched["state"].notna()]
 
+            split, clashes = split_clashes(matched)
+            moments = add_trips(train_moments(split))
+            progressed, chosen = add_progress(moments, routes)
+            trails, backwards = drop_backwards_trips(progressed)
+            arrivals = route_arrivals(trails, chosen)
+            terminus = route_terminus_arrivals(trails)
+            criteria = criteria_1_and_2(arrivals, terminus)
+            brackets = pandas.concat([arrivals, terminus])["bracket_s"].round()
+
             rows.append({
                 "day": day.date(),
                 "line": line,
@@ -88,7 +107,16 @@ def fresh_share(db_path,sequences, lines, start, end, margin):#hiys function ana
                 "matched": round(placed["location_naptan"].notna().mean(), 4),
                 "order_ok": order_check(matched, routes),
                 "moved_in": moved_in,
-                "copies_dropped": copies
+                "copies_dropped": copies,
+                "trips": len(chosen),
+                "backwards": round(backwards / len(progressed), 4),
+                "arrivals": criteria["expected_stops"],
+                "seen_at": round(arrivals["seen_at"].mean(), 3),
+                "criteria1": round(criteria["criteria1"], 4),
+                "criteria2": criteria["criteria2"],
+                "over_60s": round((brackets > 60).mean(), 4),
+                "clashes": clashes["clashes"],
+                "same_direction": clashes["same_direction"]
                 })
 
     return pandas.DataFrame(rows), pandas.concat(unparsed).value_counts()
