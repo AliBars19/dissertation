@@ -914,3 +914,22 @@ Status values: `DECIDED`, `PROPOSED` (awaiting my decision or my consultant), `S
   Circle train. On day 1 this moves 21.3% of the Circle's predictions in from other labels, drops
   23,117 copies (3.4%), and raises the Hammersmith & City station match from 83.7% to 94.4%.
 
+## D-053: One ID used by two trains at once is split by direction while it lasts
+- **Date:** 2026-12-08 · **Status:** DECIDED · **Decided by:** me
+- **Context:** On day 1, Bakerloo ID 236 was used by two trains at once between about 08:25 and
+  09:03, one going to Elephant & Castle (inbound) and one to Queen's Park (outbound); both appear in
+  61 of the 179 responses that hold the ID. Ten of the Bakerloo's eleven order-check failures in
+  step 18 come from it. One ID showing two positions and two destinations in the same response
+  happens in 0.0% of train-moments on every line except the Metropolitan (1.3%).
+- **Decision:** A clash is one ID, in one response, with two positions and two destinations. From the
+  ID's first clashing response to its last, it is treated as two trains, told apart by direction.
+  Outside that window it stays one train, so a train turning round at a terminus is not split.
+  Clashes are counted per line, and clashes where both trains go the same way are counted
+  separately; those cannot be told apart, and a meaningful number of them over the 14 days would be
+  reported as a limitation.
+- **Alternatives considered:** dropping the ID's data from 10 minutes before to 10 minutes after the
+  clash (the AI's suggestion); splitting by destination for the whole day.
+- **Reasoning:** Splitting keeps the data, and the two trains in the case seen go opposite ways.
+  **[AI-expanded]** Splitting only inside the clash window avoids cutting ordinary trips, since a
+  train's direction and destination change legitimately when it turns round.
+

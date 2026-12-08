@@ -248,6 +248,7 @@ that must pass before I start the next one.
     TfL's label stays. A prediction copied under two labels (same train, response, station and
     platform) is kept once, from the newer TfL data. Check: per line, the share of predictions moved
     in and the number of copies dropped; the Hammersmith & City station match (step 18) should rise.
+    **(DONE 2026-12-08)** My run gave the same numbers as below.
     **Day 1 (2026-12-08, 00:00 to 10:05), measured by the AI before my code ran:** the Circle goes
     from 75,165 to 95,502 predictions (21.3% moved in, mostly from the Hammersmith & City), 23,117
     copies (3.4% of the four lines' predictions) are dropped, and the Hammersmith & City station match
