@@ -5,6 +5,9 @@ from processing.load import load_line_predictions
 
 from processing.locations import add_states
 
+from processing.vehicles import drop_placeholder_ids
+from processing.vehicles import id_checks
+
 def day_windows(start, end, margin):# this locks in the window that were gna analyse but i added 30 mins either side so trains that cross over midnight arent left hanging or cut midway.
     days = pandas.date_range(pandas.Timestamp(start), pandas.Timestamp(end), freq="D", inclusive="left")
     return [(day, day - margin, day + pandas.Timedelta(days=1) + margin) for day in days]
@@ -29,6 +32,9 @@ def fresh_share(db_path, lines, start, end, margin):#hiys function analyses if d
             states = located["state"].fillna("NO POSITION")
             unparsed.append(located.loc[states == "UNPARSED", "current_location"])
 
+            followed = drop_placeholder_ids(located)
+            ids = id_checks(followed)
+
             rows.append({
                 "day": day.date(),
                 "line": line,
@@ -39,7 +45,11 @@ def fresh_share(db_path, lines, start, end, margin):#hiys function analyses if d
                 "fresh_predictions": len(predictions),
                 "station": round((~states.isin(["NO POSITION", "UNPARSED"])).mean(), 4),
                 "no_position": round((states == "NO POSITION").mean(), 4),
-                "unparsed": round((states == "UNPARSED").mean(), 4)
+                "unparsed": round((states == "UNPARSED").mean(), 4),
+                "id_000": round(1 - len(followed) / len(located), 4),
+                "letter_ids": ids["letter_ids"],
+                "two_positions": ids["two_positions"],
+                "two_directions": ids["two_directions"]
                 })
 
     return pandas.DataFrame(rows), pandas.concat(unparsed).value_counts()

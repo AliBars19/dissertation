@@ -24,6 +24,6 @@ MARGIN = pandas.Timedelta(minutes=30)
 
 share,unparsed = wfs(db_path, LINES, start, end, MARGIN)
 print("share parsed")
-print(share)
+print(share.to_string())
 print(unparsed)
 

@@ -231,6 +231,7 @@ that must pass before I start the next one.
     line's full station list.
 17. **Vehicle IDs.** `000` left out as a placeholder; a check that an ID stays with one train on each
     line (D-022). Check: share of predictions left out, per line.
+    **(DONE 2026-12-08)** My run of step 17's check gave the same numbers as below.
     **Day 1 (2026-12-08, 00:00 to 10:05), measured by the AI before my code ran:** predictions from
     trains with ID `000`: Metropolitan 38.6% (about a third of those in sidings), Jubilee 19.9% (82% of
     them between 06:00 and 08:00, so TfL lost the Jubilee IDs for about two hours), Hammersmith & City
