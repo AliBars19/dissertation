@@ -318,6 +318,7 @@ that must pass before I start the next one.
     Circus, arrival 07:19:33 (bracket 49.5 s); its predictions from 07:08 to 07:18 were between 51 s
     early and 51 s late.
 21. **Stability** (D-047).
+    **(DONE 2026-12-08)** My run gave the same numbers as below.
     **Method (2026-12-08) [AI-expanded]:** a change is the difference in TfL's expected time for the
     same train, in the same trip, at the same station, from one fresh update to the next (one
     prediction per train, station and update). Positive means TfL now says later. Only changes made on

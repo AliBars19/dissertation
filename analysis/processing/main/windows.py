@@ -31,6 +31,9 @@ from processing.main.errors import link_predictions
 from processing.main.errors import usable_errors
 from processing.main.errors import horizon_table
 
+from processing.main.stability import prediction_changes
+from processing.main.stability import stability_table
+
 def day_windows(start, end, margin):# this locks in the window that were gna analyse but i added 30 mins either side so trains that cross over midnight arent left hanging or cut midway.
     days = pandas.date_range(pandas.Timestamp(start), pandas.Timestamp(end), freq="D", inclusive="left")
     return [(day, day - margin, day + pandas.Timedelta(days=1) + margin) for day in days]
@@ -43,6 +46,7 @@ def fresh_share(db_path,sequences, derived, lines, start, end, margin):#hiys fun
     rows = []
     unparsed = []
     horizons = []
+    stabilities = []
 
     names = load_station_names(db_path)
 
@@ -99,6 +103,10 @@ def fresh_share(db_path,sequences, derived, lines, start, end, margin):#hiys fun
             errors.to_pickle(f"{derived}/errors_{line}_{day.date()}.pkl.gz")
             horizons.append(horizon_table(errors).assign(day=day.date()))
 
+            changes = prediction_changes(split, moments, day)
+            changes.to_pickle(f"{derived}/changes_{line}_{day.date()}.pkl.gz")
+            stabilities.append(stability_table(changes).assign(day=day.date()))
+
             rows.append({
                 "day": day.date(),
                 "line": line,
@@ -130,7 +138,9 @@ def fresh_share(db_path,sequences, derived, lines, start, end, margin):#hiys fun
                 "linked": round(len(linked) / len(predictions), 3),
                 "usable": round(len(errors) / len(predictions), 3),
                 "median_abs_s": round(errors["error_s"].abs().median(), 1),
-                "median_signed_s": round(errors["error_s"].median(), 1)
+                "median_signed_s": round(errors["error_s"].median(), 1),
+                "median_change_s": changes["change_s"].abs().median(),
+                "changes_over_60s": round((changes["change_s"].abs() > 60).mean(), 4)
                 })
 
-    return pandas.DataFrame(rows), pandas.concat(unparsed).value_counts(), pandas.concat(horizons)
+    return pandas.DataFrame(rows), pandas.concat(unparsed).value_counts(), pandas.concat(horizons), pandas.concat(stabilities)

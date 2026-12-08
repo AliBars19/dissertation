@@ -5,9 +5,6 @@ UNI-Docs/
 /data/logger.db
 .venv/
 data/vps-2026-11-19.db
-/analysis/presenting/__pycache__
-/analysis/processing/__pycache__
-/analysis/__pycache__
 /analysis/output/*.csv
 /data/stopwatch_test.csv
 /data/vps-2-week-pilot1.db
@@ -15,3 +12,4 @@ data/vps-2026-11-19.db
 /data/vps-pilot-final.db
 /data/day1.db
 /data/derived/
+*__pycache__
