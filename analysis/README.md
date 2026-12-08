@@ -212,14 +212,29 @@ that must pass before I start the next one.
 15. **Loader per line and day, freshness per line.** Freshness from `line_timestamps`, not the
     request's single timestamp, because lines sometimes differ (31 of 180 responses in the test on
     3 December). Each day read with 30 minutes either side, so trains crossing midnight are not cut.
-    Check: fresh share per line close to the one-third seen on 3 December.
+    Check: fresh share per line close to the one-third seen on 3 December. **(DONE 2026-12-08)** Day 1
+    to 10:05: new 33.5% to 33.8% on all 11 lines. About 34% of line responses carry data *older* than
+    data already received for that line, which hardly happened in the pilot; only new data is used.
 16. **Position text on all lines.** Every distinct text on day 1 listed per line; the parser extended
     for the new forms (Leaving, Arriving At, Around, North/South of, "X Platform 3", Kennington Loop
     and Reversing). Check: 99% or more of predictions parsed; the rest listed.
+    **Day 1 (2026-12-08, 00:00 to 10:05):** 79 kinds of text were not parsed by the pilot parser
+    (1.3% of predictions). With the extended parser, the unparsed share is 0.00% on 10 lines and 0.11%
+    on the Circle line before the lowercase "sidings" fix, which covers that last text. "Leaving X" is
+    read as at X, like "Departing X" in the pilot; "North of", "South of", "Around", "Near", depots,
+    crossovers, junctions, loops and reversing sidings are read as no usable position, like sidings in
+    the pilot. The 84 position texts in the pilot database parse exactly as before. Separately, 6.6%
+    of day-1 predictions had a parsed station name that the pilot's matching could not tie to a station
+    (for example "Heathrow Terminal 2,3", "St James's Park" against "St. James's Park", and Royal Oak,
+    which TfL lists only under the Hammersmith & City line); matching moves to step 18, against each
+    line's full station list.
 17. **Vehicle IDs.** `000` left out as a placeholder; a check that an ID stays with one train on each
     line (D-022). Check: share of predictions left out, per line.
 18. **Station order per branch, and the Circle line check.** Station order from TfL's
-    `/Line/{id}/Route/Sequence/{inbound|outbound}`, fetched once and kept as small static files. For
+    `/Line/{id}/Route/Sequence/{inbound|outbound}`, fetched once and kept as small static files. Parsed
+    station names are matched against the line's full station list from these files rather than the
+    stations seen in that line's predictions (see step 16), with "&" read as "and" and full stops
+    ignored. For
     the Circle line, every train's run of stations on day 1 is compared with the expected pattern
     (Hammersmith to Edgware Road, round the loop, back to Edgware Road, and the reverse), and the one
     exception for passing Edgware Road twice is built in (D-048). Check: the share of Circle trips

@@ -1,7 +1,6 @@
 import pandas
 
-from processing.load import load_line_freshness as llf
-from processing.load import load_line_predictions as llp
+from processing.windows import fresh_share as wfs
 
 LINES = [
     "bakerloo", 
@@ -23,3 +22,6 @@ db_path = "/home/alibars/Downloads/UNI/Year 3/dissertation/data/day1.db"
 
 MARGIN = pandas.Timedelta(minutes=30)
 
+share = wfs(db_path, LINES, start, end, MARGIN)
+print("share parsed")
+print(share)

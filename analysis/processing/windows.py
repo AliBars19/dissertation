@@ -1,0 +1,35 @@
+import pandas
+
+from processing.load import load_line_freshness
+from processing.load import load_line_predictions
+
+def day_windows(start, end, margin):# this locks in the window that were gna analyse but i added 30 mins either side so trains that cross over midnight arent left hanging or cut midway.
+    days = pandas.date_range(pandas.Timestamp(start), pandas.Timestamp(end), freq="D", inclusive="left")
+    return [(day, day - margin, day + pandas.Timedelta(days=1) + margin) for day in days]
+
+def iso(moment):
+    return moment.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def fresh_share(db_path, lines, start, end, margin):#hiys function analyses if data recieeved is new repeat or older data. hopefully it isnt too much odl
+    rows = []
+
+    for day, read_from, read_to in day_windows(start, end, margin):
+        for line in lines:
+            
+            freshness = load_line_freshness(db_path, line, iso(read_from), iso(read_to))
+            new_ids = freshness.loc[freshness["label"] == "new", "request_id"]
+            predictions = load_line_predictions(db_path, line, new_ids)
+            labels = freshness["label"].value_counts(normalize=True)
+            
+            rows.append({
+                "day": day.date(),
+                "line": line,
+                "responses": len(freshness),
+                "new": round(labels.get("new", 0), 3),
+                "repeat": round(labels.get("repeat", 0), 3),
+                "older": round(labels.get("older", 0), 3),
+                "fresh_predictions": len(predictions)
+                })
+            
+    return pandas.DataFrame(rows) 
