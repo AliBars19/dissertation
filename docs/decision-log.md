@@ -808,3 +808,81 @@ Status values: `DECIDED`, `PROPOSED` (awaiting my decision or my consultant), `S
   the school Christmas holidays in week 2; train services are normal until about 24 December, but
   demand and crowding differ, which I note as a limit when comparing week 1 with week 2 (D-020).
 
+## D-047: How prediction error, horizon and stability are measured in the main study
+- **Date:** 2026-12-08 · **Status:** DECIDED · **Decided by:** me
+- **Decision:** **Error:** for each prediction from a line response with new TfL data, the predicted
+  arrival (`expectedArrival`) minus the inferred arrival of that train at that station (the bracket
+  midpoint, D-033), in seconds; reported as the median absolute error and the median signed error.
+  **Horizon:** `timeToStation` when the prediction was made, in bins 0-1, 1-2, 2-4, 4-8, 8-15, 15-30
+  and over 30 minutes; predictions over 30 minutes out are kept and shown. **Stability:** for each
+  train and station, the change in `expectedArrival` from one fresh prediction to the next; reported
+  as the median absolute change per horizon bin and the share of changes over 60 s.
+- **Alternatives considered:** means instead of medians; leaving out predictions over 30 minutes.
+- **Reasoning:** **[AI-expanded]** A few wrong matches between a prediction and an arrival give
+  errors of many minutes, which would pull a mean far more than a median. Long-horizon predictions
+  are few but show how far ahead TfL's numbers can be trusted, so they are kept in their own bin.
+- **Effect on the research question:** answers the open items "accurate", "stable" and "prediction
+  horizon" in `docs/research-question.md`.
+
+## D-048: The Circle line gets one exception: Edgware Road twice in one trip
+- **Date:** 2026-12-08 · **Status:** DECIDED · **Decided by:** me
+- **Decision:** Circle line trains run Hammersmith to Edgware Road, round the loop and back to
+  Edgware Road, or the reverse, so one trip passes Edgware Road twice. The "cannot go backwards"
+  rule (D-032) allows this one repeat on the Circle line and nowhere else. Step 18 still counts the
+  share of Circle trips on day 1 that follow this pattern, to report it and to see what the others are.
+- **Alternatives considered:** treating the Circle line as a closed loop; deciding only after the
+  day-1 count.
+- **Reasoning:** This is how the Circle line has run since December 2009, and the timetable saver
+  found exactly its two ends (Edgware Road and Hammersmith). **[AI-expanded]** If TfL's `direction`
+  field flips at Edgware Road, the existing rule that a direction change starts a new trip already
+  splits the run there; the count in step 18 shows which.
+
+## D-049: The correction table uses every factor known when a prediction is made
+- **Date:** 2026-12-08 · **Status:** DECIDED · **Decided by:** me
+- **Decision:** The H1 correction is the week-1 median signed error for each cell, subtracted from
+  each week-2 prediction in the same cell. A cell is every factor known at the moment the prediction
+  is made that can change the error: line, station, direction, destination, horizon bin (D-047),
+  time band (05-07, 07-10, 10-16, 16-19, 19-24, night), day type (weekday or weekend) and the line's
+  service status (D-045). A cell needs at least 30 week-1 errors. If it has fewer, the prediction
+  falls back one level at a time: without destination, then without status, then without day type,
+  then without station and direction (line, horizon bin and time band only), then no correction.
+  The results report how many week-2 predictions were corrected at each level. H1 holds if the
+  corrected median absolute error on week 2 is lower than TfL's, with a confidence interval from
+  resampling whole train-days, since predictions from one train are linked.
+- **Alternatives considered:** fewer factors (line, station, direction, horizon, time band only); a
+  statistical model instead of a table.
+- **Reasoning:** **[AI-expanded]** More factors fit TfL's habits more closely but split week 1 into
+  more, smaller cells (about 23,000 cells with the five basic factors, several hundred thousand with
+  all of them), and a median of a handful of errors is mostly luck. The fallback keeps every factor
+  where there is enough data and drops the rarest-making ones first. Only factors known when the
+  prediction is made are allowed; anything from later (the actual arrival, later updates) would
+  leak the answer. Weather, crowding and events would also change the error but were not collected.
+  Week 1 holds only one Saturday and one Sunday, so weekend cells are thin and will often fall back.
+  The test on week 2, which the table never saw, shows honestly whether the extra detail helps.
+
+## D-050: The analysis runs on my laptop, one line and one day at a time
+- **Date:** 2026-12-08 · **Status:** DECIDED · **Decided by:** me
+- **Decision:** The VPS only collects. The code is built now on copies of the database on my laptop,
+  and the final run happens on my laptop once, after the collection ends on 22 December. The
+  pipeline reads one line and one day at a time (30 minutes either side), keeps only line responses
+  with new TfL data, and saves each piece's results to `data/derived/` (git-ignored), combined at the
+  end.
+- **Alternatives considered:** running the analysis on the VPS; loading the whole window at once.
+- **Reasoning:** **[AI-expanded]** 14 days at about 3,800 predictions every 10 seconds is about 460
+  million rows, against 27 GB of memory on the laptop. The VPS is the smallest plan: running pandas
+  there could use up its memory, and Linux would then kill the largest process, likely the logger,
+  leaving a gap in data that cannot be collected again.
+
+## D-051: Prediction errors are measured only against arrivals bracketed to 60 s or less
+- **Date:** 2026-12-08 · **Status:** DECIDED · **Decided by:** me
+- **Decision:** In the main study, an inferred arrival (D-033) is used as the yardstick for prediction
+  error and stability (D-047) only if its bracket is 60 s or less. Arrivals with wider brackets still
+  count as followed (the main study's version of criteria 1), and the share left out of the error
+  measures is reported per line. This is the main study's own bracket limit that D-033 left open.
+- **Alternatives considered:** 90 s, as in pilot criteria 1; no limit.
+- **Reasoning:** **[AI-expanded]** The arrival time is the bracket's midpoint, so a bracket of 60 s
+  means the true arrival is at most 30 s either side, and any prediction error measured against it
+  carries that uncertainty. At 10-second polling most brackets should be well under 60 s (median
+  40.3 s in the 10-second test hour), so the limit removes the worst cases without losing much data.
+  Step 19 checks the share left out on day-1 data.
+

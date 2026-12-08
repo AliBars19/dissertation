@@ -40,9 +40,14 @@ numbered last so that SQ1 to SQ4 keep the numbers they have in the PDD.
   original predictions.
 
 ## Definitions to pin down (each one becomes a decision in the log)
-- [ ] "Accurate": which error measure? Signed or absolute? Per prediction or per train?
-- [ ] "Stable": how is wobble measured between successive predictions for the same train?
-- [ ] "Prediction horizon": minutes-to-arrival at the time the prediction was made?
-- [ ] "Actual arrival": the inferred event from `currentLocation` (D-002, D-014), with what precision?
+- [x] "Accurate": which error measure? Signed or absolute? Per prediction or per train? Median absolute
+  and median signed error per prediction (D-047).
+- [x] "Stable": how is wobble measured between successive predictions for the same train? Median change
+  between fresh predictions, and the share over 60 s (D-047).
+- [x] "Prediction horizon": minutes-to-arrival at the time the prediction was made? Yes, in bins up to
+  over 30 minutes (D-047).
+- [x] "Actual arrival": the inferred event from `currentLocation` (D-002, D-014), with what precision?
+  The bracket midpoint (D-033); errors are measured only against brackets of 60 s or less (D-051).
+  Pilot precision: median bracket 60 s at 30-second polling, 17.3 s from my stopwatch timings.
 - [x] "Service status": which source, and at what granularity? TfL's `/Line/Mode/tube/Status`, saved
   every minute from 4 December 2026 (D-045).

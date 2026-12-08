@@ -13,7 +13,7 @@ code, so the development/test split cannot be broken by accident.
 |---|---|---|---|
 | Development | 2026-11-17 14:45 | 2026-11-18 23:59 | Building and tuning every step |
 | Pilot | 2026-11-19 00:00 | 2026-12-02 23:59 | Analysed once, when the pilot ends (D-027) |
-| Main collection | 2026-12-07 00:00 | 2026-12-20 23:59 | Main study, all 11 lines (D-020) |
+| Main collection | 2026-12-08 00:00 | 2026-12-22 00:00 (not included) | Main study, all 11 lines (D-020, dates from D-046, revised 2026-12-08) |
 
 The copy of the database used for development (`data/vps-2026-11-19.db`) also holds about 15 hours
 of pilot data and one setup request from 13:43 on 17 November. Both are outside the development
@@ -195,4 +195,53 @@ Prediction error against inferred arrivals, prediction stability, and the lookup
 D-029): at each moment, the timetable's next train, TfL's prediction and my correction are each
 compared with the inferred arrival, and the timetable's error is reported by time of day. Each
 station gets its own timetabled last time; observations after it are labelled "after timetable" and
-reported separately, not removed. Planned in detail once the pilot is decided.
+reported separately, not removed.
+
+**Detailed plan (written 2026-12-08, day 1 of the collection).** The full results need the whole
+window (H1 builds on week 1, 8 to 15 December, and tests on week 2, 15 to 22 December), so the
+target is that **all the code is written and checked on day-1 data while the collection runs**, and
+22 December is one final run. Steps carry on from the pilot's numbering. Each step ends with a check
+that must pass before I start the next one.
+
+13. **Decisions.** (DONE 2026-12-08) Error, horizon and stability (D-047); the Circle line exception
+    (D-048); the correction table (D-049); the analysis on my laptop, one line and one day at a time
+    (D-050).
+14. **Copy and window.** A `.backup` copy of the database on 8 December (day 1 so far) to build on,
+    and a second copy after 9 December 00:00 for the whole of day 1. Check: integrity `ok`; one
+    request every 10 s since 00:00 (8,640 for the whole day).
+15. **Loader per line and day, freshness per line.** Freshness from `line_timestamps`, not the
+    request's single timestamp, because lines sometimes differ (31 of 180 responses in the test on
+    3 December). Each day read with 30 minutes either side, so trains crossing midnight are not cut.
+    Check: fresh share per line close to the one-third seen on 3 December.
+16. **Position text on all lines.** Every distinct text on day 1 listed per line; the parser extended
+    for the new forms (Leaving, Arriving At, Around, North/South of, "X Platform 3", Kennington Loop
+    and Reversing). Check: 99% or more of predictions parsed; the rest listed.
+17. **Vehicle IDs.** `000` left out as a placeholder; a check that an ID stays with one train on each
+    line (D-022). Check: share of predictions left out, per line.
+18. **Station order per branch, and the Circle line check.** Station order from TfL's
+    `/Line/{id}/Route/Sequence/{inbound|outbound}`, fetched once and kept as small static files. For
+    the Circle line, every train's run of stations on day 1 is compared with the expected pattern
+    (Hammersmith to Edgware Road, round the loop, back to Edgware Road, and the reverse), and the one
+    exception for passing Edgware Road twice is built in (D-048). Check: the share of Circle trips
+    that follow the pattern, reported, and what the others look like.
+19. **Trails and arrivals on every line.** Progress measured along the branch sequence that holds the
+    train's stations. Check: criteria 1 and 2 per line on day 1; a line under 80% is flagged and
+    looked into before going on (R-01 per line); the share of arrivals with a bracket over 60 s,
+    which are left out of the error measures (D-051), per line.
+20. **Prediction error** (D-047), against arrivals bracketed to 60 s or less (D-051). Check: a few predictions traced by hand against the trail.
+21. **Stability** (D-047).
+22. **Service status (SQ2, D-045).** Each prediction gets its line's status at that moment (the latest
+    snapshot before it). Check: share of predictions with a status, and the status values seen.
+23. **Timetable baseline (SQ5, D-029).** First check whether TfL splits the saved timetables by day
+    type (Monday to Thursday, Friday, Saturday, Sunday). Then each station's next timetabled train
+    at each moment against the inferred arrival, error by time of day, and each station's
+    timetabled last time for the "after timetable" label.
+24. **Correction table and test (H1, D-049).** Built on week 1 with every factor known at prediction
+    time and the fallback levels, tested on week 2. Check: the share of week-2 predictions corrected
+    at each level.
+25. **Results tables and charts** in `analysis/output/main/`, including predictions over 30 minutes
+    out (D-047).
+26. **Dry run on days 1 and 2**, with day 1 standing in for week 1 and day 2 for week 2, so every step
+    runs end to end before 22 December.
+27. **Final run once** on the whole window after 22 December 00:00, plus the stopwatch check on the
+    main data (my re-timed trains, D-040).
