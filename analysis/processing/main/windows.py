@@ -34,6 +34,15 @@ from processing.main.errors import horizon_table
 from processing.main.stability import prediction_changes
 from processing.main.stability import stability_table
 
+from processing.main.status import load_status
+from processing.main.status import add_status
+from processing.main.status import line_open
+from processing.main.status import status_table
+
+from processing.main.errors import trip_predictions
+
+from processing.main.stretches import add_station_status
+
 def day_windows(start, end, margin):# this locks in the window that were gna analyse but i added 30 mins either side so trains that cross over midnight arent left hanging or cut midway.
     days = pandas.date_range(pandas.Timestamp(start), pandas.Timestamp(end), freq="D", inclusive="left")
     return [(day, day - margin, day + pandas.Timedelta(days=1) + margin) for day in days]
@@ -42,15 +51,19 @@ def iso(moment):
     return moment.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def fresh_share(db_path,sequences, derived, lines, start, end, margin):#hiys function analyses if data recieeved is new repeat or older data. hopefully it isnt too much odl
+def fresh_share(db_path,sequences, derived, status_folder,lines, start, end, margin):#hiys function analyses if data recieeved is new repeat or older data. hopefully it isnt too much odl
     rows = []
     unparsed = []
     horizons = []
     stabilities = []
+    statuses=[]
+    unread=[]
 
     names = load_station_names(db_path)
 
     ends = route_ends(sequences)
+
+    status = load_status(status_folder)
 
     for day, read_from, read_to in day_windows(start, end, margin):
         shared = []
@@ -98,14 +111,20 @@ def fresh_share(db_path,sequences, derived, lines, start, end, margin):#hiys fun
             criteria = criteria_1_and_2(arrivals, terminus)
             brackets = pandas.concat([arrivals, terminus])["bracket_s"].round()
 
-            linked, with_trip = link_predictions(split, moments, arrivals, terminus)
-            errors = usable_errors(linked, day)
+            on_trip, check_front = trip_predictions(split, moments)
+            linked = link_predictions(on_trip, arrivals, terminus)
+            errors = add_station_status(add_status(usable_errors(linked, day), status), routes, names)            
             errors.to_pickle(f"{derived}/errors_{line}_{day.date()}.pkl.gz")
-            horizons.append(horizon_table(errors).assign(day=day.date()))
+            counted = line_open(errors)
+            horizons.append(horizon_table(counted).assign(day=day.date()))
+            statuses.append(status_table(counted).assign(day=day.date()))
 
-            changes = prediction_changes(split, moments, day)
+            unread.append(counted.loc[~counted["text_read"], "reason"])
+
+            changes = add_status(prediction_changes(on_trip, day), status)
             changes.to_pickle(f"{derived}/changes_{line}_{day.date()}.pkl.gz")
-            stabilities.append(stability_table(changes).assign(day=day.date()))
+            counted_changes = line_open(changes)
+            stabilities.append(stability_table(counted_changes).assign(day=day.date()))
 
             rows.append({
                 "day": day.date(),
@@ -140,7 +159,16 @@ def fresh_share(db_path,sequences, derived, lines, start, end, margin):#hiys fun
                 "median_abs_s": round(errors["error_s"].abs().median(), 1),
                 "median_signed_s": round(errors["error_s"].median(), 1),
                 "median_change_s": changes["change_s"].abs().median(),
-                "changes_over_60s": round((changes["change_s"].abs() > 60).mean(), 4)
+                "changes_over_60s": round((changes["change_s"].abs() > 60).mean(), 4),
+                "check_front": check_front,
+                "service_closed": round(1 - len(counted) / len(errors), 4),
+                "with_status": round(errors["status"].notna().mean(), 4),
+                "median_abs_s": round(counted["error_s"].abs().median(), 1),
+                "median_signed_s": round(counted["error_s"].median(), 1),
+                "median_change_s": counted_changes["change_s"].abs().median(),
+                "changes_over_60s": round((counted_changes["change_s"].abs() > 60).mean(), 4),
+                "text_read": round(counted["text_read"].mean(), 4),
+                "relabelled": round((counted["station_status"] != counted["status"]).mean(), 4),
                 })
 
-    return pandas.DataFrame(rows), pandas.concat(unparsed).value_counts(), pandas.concat(horizons), pandas.concat(stabilities)
+    return pandas.DataFrame(rows), pandas.concat(unparsed).value_counts(), pandas.concat(horizons), pandas.concat(stabilities), pandas.concat(statuses), pandas.concat(unread).value_counts()

@@ -949,3 +949,74 @@ Status values: `DECIDED`, `PROPOSED` (awaiting my decision or my consultant), `S
   Paddington station, 27 stations on, and 16.8% of Circle updates were dropped as backwards; with it,
   1.8%. The limit still allows 12 stations after a 9-minute gap.
 
+
+## D-055: Predictions without a destination ("Check Front of Train") are kept apart
+- **Date:** 2026-12-08 · **Status:** DECIDED · **Decided by:** me
+- **Context:** Some TfL predictions name no destination and show "Check Front of Train" instead.
+  Step 20 linked them to the train's current trip, but on the District, Hammersmith & City and
+  Metropolitan most of them are for the train's next trip, after it turns round.
+- **Decision:** A prediction counts for a trip, in prediction error (step 20) and stability (step 21),
+  only if it names that trip's destination. The rest are counted per line as their own category
+  (`check_front`) and reported, not measured. What the app shows for them is decided later.
+- **Alternatives considered:** linking them to the current trip (the first version of step 20);
+  linking them to the same train's next trip.
+- **Reasoning:** **[AI-expanded]** Measured by the AI on day 1 (2026-12-08, 00:00 to 10:05): share of
+  predictions with no destination is Metropolitan 25.7%, District 11.2%, Bakerloo 10.9%, Hammersmith &
+  City 4.7%, Piccadilly 1.6%, Circle 1.0%, the other five lines 0.6% or less. On the District they had a
+  median absolute error of 798 s against 43 s for the rest, and caused 98% of its errors over 15
+  minutes (4,490 of 4,587). Linking them to the next trip instead only half-works: District 49% linked
+  with a median of 79 s at a typical 21 minutes ahead (close to its normal 82 s at 15 to 30 minutes),
+  Metropolitan 20% at 230 s, Hammersmith & City 24% at 1,231 s, Bakerloo 2% at 20,374 s. On the
+  Bakerloo none of these trains show a destination anywhere in the same response: they are in sidings
+  or entering service, not about to turn round. No rule works on every line, and choosing between trips
+  by how close the arrival was would use the outcome to pick the link.
+- **Consequences:** District median absolute error 46.7 to 43.2 s and errors over 15 minutes 2.77% to
+  0.06%; Metropolitan 62.5 to 57.8 s; the other lines change by 0.7 s or less. **[AI-expanded]** For
+  the app, every one of these predictions has a platform name such as "Westbound - Platform 1", so
+  the app could say "Westbound train" without guessing; a destination from the timetable (step 23)
+  would have to be marked as a guess.
+
+## D-056: Predictions made while TfL calls the line closed are left out
+- **Date:** 2026-12-08 · **Status:** DECIDED · **Decided by:** me
+- **Decision:** A prediction made while its line's status is "Service Closed" is kept in the saved
+  files but left out of every result (error, stability, status, correction table). Ghost trains found
+  this way are reported in the write-up.
+- **Reasoning:** Nobody is waiting for a train when the line is closed. **[AI-expanded]** On day 1,
+  Bakerloo train 221 stood near Stonebridge Park overnight while TfL showed it 3 to 5 minutes away at
+  Kensal Green and Willesden Junction from about 01:15 to 05:30: 1,083 predictions, each wrong by 1 to
+  4 hours. Across all lines 1,273 usable errors (0.1%) were made under "Service Closed"; leaving them
+  out moves the Bakerloo median from 70.0 to 67.2 s and its errors over 15 minutes from 3.89% to
+  1.29%, and the other lines by 0.1 s or less.
+
+## D-057: Service status per prediction: the line's status now, then the stretch named in TfL's text
+- **Date:** 2026-12-08 · **Status:** DECIDED · **Decided by:** me
+- **Decision:** Each prediction takes the latest status snapshot at or before the moment TfL made it,
+  no more than 5 minutes old. Step 22a gives every prediction its line's worst status (TfL's lowest
+  severity). Step 22b reads the status text: stations between the two named stations of a stretch
+  ("No service between Queen's Park and Harrow & Wealdstone") get that stretch's status, the other
+  stations get the status given for "the rest of the line", and a station named as the cause ("a
+  points failure at Neasden") is kept in its own column. A text that cannot be read falls back to the
+  line's status and is listed with a count, the same way as unparsed locations in step 16.
+- **Alternatives considered:** the line's worst status only; TfL's own `affectedStops` and
+  `affectedRoutes` fields.
+- **Reasoning:** Delays often start at one place and only part of the line is affected.
+  **[AI-expanded]** TfL's `affectedStops` and `affectedRoutes` are empty in all 4,241 disrupted
+  statuses saved up to 8 December 19:53, so the stretch is only in the text. 39% of disrupted
+  line-snapshots name a stretch ("between"), 19% only name a cause station and mean the whole line,
+  42% name neither. With the line's status alone, 98% of the Bakerloo predictions labelled "Part
+  Suspended" on day 1 (17,496 of 17,913) were at stations where trains ran with severe delays, such as
+  Paddington and Baker Street. Station closures come from a different TfL feed
+  (`/StopPoint/.../Disruption`) that the logger does not save, so they cannot be added afterwards.
+- **Update 2026-12-08 (how the text is read) [AI-expanded]:** each status phrase ("No service",
+  "Severe delays", "Minor delays", "Reduced service", "GOOD SERVICE") covers the text up to the next
+  one. "between A and B" (B may be "X / Y" or "X via Y") covers the stations between them on any route
+  holding both, including A and B for delays but not for "No service", because trains still turn at
+  the two ends (on day 1, 211 Bakerloo predictions at Queen's Park fell inside the suspended stretch
+  otherwise). "westbound only" and similar are matched to the first word of the platform name. When a
+  stretch is named and the text says nothing about the rest of the line, the rest is taken as Good
+  Service. Known limits: "clockwise" and "anticlockwise" on the Circle are not matched to platforms and
+  count for the whole line; "Heathrow Terminals" matches Terminals 2 & 3 only. On day 1 every text
+  was read, and the station's status differed from the line's for Bakerloo 44.1% of usable errors,
+  Metropolitan 32.1%, District 12.2%, Central 2.8%, Jubilee 1.2%. 702 usable errors (Bakerloo 220,
+  Jubilee 374, Metropolitan 108) were at stations inside a "No service" stretch, so TfL was still
+  showing trains there.

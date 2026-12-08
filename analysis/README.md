@@ -317,6 +317,11 @@ that must pass before I start the next one.
     Bakerloo (40%: trains in Queen's Park sidings). Traced by hand: Victoria train 221 at Oxford
     Circus, arrival 07:19:33 (bracket 49.5 s); its predictions from 07:08 to 07:18 were between 51 s
     early and 51 s late.
+    **REVISED 2026-12-08 (D-055, D-056):** predictions that name no destination ("Check Front of
+    Train") are no longer linked, and predictions made under "Service Closed" are left out. Day-1
+    medians, measured by the AI before my code ran: District 43.2 s (was 46.7), Metropolitan 57.8 s
+    (was 62.5), Bakerloo 67.2 s (was 70.2), Hammersmith & City 38.5 s (was 39.2); the other lines are
+    unchanged. The District's 30+ minute bin falls from 1,327 s to 75 s.
 21. **Stability** (D-047).
     **(DONE 2026-12-08)** My run gave the same numbers as below.
     **Method (2026-12-08) [AI-expanded]:** a change is the difference in TfL's expected time for the
@@ -328,8 +333,28 @@ that must pass before I start the next one.
     change 5 to 14 s on 10 lines, Bakerloo 24 s; changes over 60 s 2.5% (Hammersmith & City) to 11.9%
     (Metropolitan); about a third of updates leave the expected time unchanged. Changes are smaller
     under 4 minutes ahead (3 to 8 s on most lines) than from 4 minutes on (8 to 26 s).
+    **REVISED 2026-12-08 (D-055, D-056):** same two rules as step 20. Median change Bakerloo 17 s
+    (was 24), Metropolitan 9 s (was 14), District 7 s (was 8); changes over 60 s Metropolitan 9.1%
+    (was 11.9%).
 22. **Service status (SQ2, D-045).** Each prediction gets its line's status at that moment (the latest
     snapshot before it). Check: share of predictions with a status, and the status values seen.
+    **Method (2026-12-08, D-057) [AI-expanded]:** 22a gives each prediction its line's worst status
+    from the latest snapshot no more than 5 minutes before it; 22b reads TfL's text for the stretch
+    and the cause station. Status files: `data/status/{date}/{date}T{HH}Z.jsonl.gz` from the VPS.
+    **Day 1, measured by the AI before my code ran:** 1,672 snapshots from 7 Dec 16:00 to 8 Dec
+    19:53, all HTTP 200, one missed minute. 100% of usable errors have a status (oldest 101 s).
+    Statuses seen: Good Service, Minor Delays, Severe Delays, Part Suspended, Service Closed; 3.2% of
+    line-snapshots carry two statuses. Usable errors made during a disruption: Metropolitan 98%,
+    Jubilee 82%, Central 59%, Bakerloo 54%, District 12%, the other six lines none. TfL's
+    `affectedStops` and `affectedRoutes` are always empty (hence 22b).
+    **22a (DONE 2026-12-08)** My run gave the same numbers as the AI's prototype.
+    **22b (DONE 2026-12-08)** My run gave the same numbers as below.
+    **22b, day 1, measured by the AI before my code ran:** every status text read. The station's
+    status differs from the line's for Bakerloo 44.1% of usable errors, Metropolitan 32.1%, District
+    12.2%, Central 2.8%, Jubilee 1.2%. With it, the Bakerloo's "Part Suspended" errors split into
+    Severe Delays 14,227 (78.3 s), Minor Delays 8,077 (75.8 s) and No Service 220 (61.3 s), against
+    Good Service 18,056 (57.3 s). Causes named: Neasden (Jubilee, Metropolitan) and Wembley Central
+    (Bakerloo). 702 usable errors were at stations inside a "No service" stretch (D-057 update).
 23. **Timetable baseline (SQ5, D-029).** First check whether TfL splits the saved timetables by day
     type (Monday to Thursday, Friday, Saturday, Sunday). Then each station's next timetabled train
     at each moment against the inferred arrival, error by time of day, and each station's
