@@ -27,6 +27,10 @@ from processing.trips import route_terminus_arrivals
 
 from processing.criteria import criteria_1_and_2
 
+from processing.errors import link_predictions
+from processing.errors import usable_errors
+from processing.errors import horizon_table
+
 def day_windows(start, end, margin):# this locks in the window that were gna analyse but i added 30 mins either side so trains that cross over midnight arent left hanging or cut midway.
     days = pandas.date_range(pandas.Timestamp(start), pandas.Timestamp(end), freq="D", inclusive="left")
     return [(day, day - margin, day + pandas.Timedelta(days=1) + margin) for day in days]
@@ -35,9 +39,10 @@ def iso(moment):
     return moment.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def fresh_share(db_path,sequences, lines, start, end, margin):#hiys function analyses if data recieeved is new repeat or older data. hopefully it isnt too much odl
+def fresh_share(db_path,sequences, derived, lines, start, end, margin):#hiys function analyses if data recieeved is new repeat or older data. hopefully it isnt too much odl
     rows = []
     unparsed = []
+    horizons = []
 
     names = load_station_names(db_path)
 
@@ -89,6 +94,11 @@ def fresh_share(db_path,sequences, lines, start, end, margin):#hiys function ana
             criteria = criteria_1_and_2(arrivals, terminus)
             brackets = pandas.concat([arrivals, terminus])["bracket_s"].round()
 
+            linked, with_trip = link_predictions(split, moments, arrivals, terminus)
+            errors = usable_errors(linked, day)
+            errors.to_pickle(f"{derived}/errors_{line}_{day.date()}.pkl.gz")
+            horizons.append(horizon_table(errors).assign(day=day.date()))
+
             rows.append({
                 "day": day.date(),
                 "line": line,
@@ -116,7 +126,11 @@ def fresh_share(db_path,sequences, lines, start, end, margin):#hiys function ana
                 "criteria2": criteria["criteria2"],
                 "over_60s": round((brackets > 60).mean(), 4),
                 "clashes": clashes["clashes"],
-                "same_direction": clashes["same_direction"]
+                "same_direction": clashes["same_direction"],
+                "linked": round(len(linked) / len(predictions), 3),
+                "usable": round(len(errors) / len(predictions), 3),
+                "median_abs_s": round(errors["error_s"].abs().median(), 1),
+                "median_signed_s": round(errors["error_s"].median(), 1)
                 })
 
-    return pandas.DataFrame(rows), pandas.concat(unparsed).value_counts()
+    return pandas.DataFrame(rows), pandas.concat(unparsed).value_counts(), pandas.concat(horizons)

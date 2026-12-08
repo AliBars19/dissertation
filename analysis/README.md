@@ -301,7 +301,32 @@ that must pass before I start the next one.
     re-routed (for example Stanmore and Wembley Park, both ahead of it on the same route), and stay
     one train because splitting is by direction.
 20. **Prediction error** (D-047), against arrivals bracketed to 60 s or less (D-051). Check: a few predictions traced by hand against the trail.
+    **(DONE 2026-12-08)** My run gave the same numbers as below.
+    **Method (2026-12-08) [AI-expanded]:** a prediction is linked to the arrival of the same train, in
+    the same trip, at the station it predicted, taking the first such arrival from 90 s before the
+    prediction was made (so Edgware Road on the Circle links to the visit still to come). Error is
+    `expected_arrival` minus the arrival: positive means TfL said later than the train came. Only
+    predictions made on the day itself are kept, so the 30 minutes either side are not counted twice.
+    Each line-day's errors are saved to `data/derived/errors_{line}_{day}.pkl.gz`, about 2 MB each.
+    **Day 1 (2026-12-08, 00:00 to 10:05), measured by the AI before my code ran:** median absolute
+    error 39 to 70 s by line (Waterloo & City 20 s on 170 errors), median signed error -55 to +16 s (TfL mostly
+    says earlier than the train comes; the Central and Jubilee are the exceptions). Errors grow with the
+    horizon: 16 to 25 s at 0 to 1 minute, 58 to 232 s at 15 to 30 minutes. The 30+ minute bin holds
+    only 0 to 33 predictions per line, because so few predictions reach that far within one trip.
+    Linked share is lowest on the Metropolitan (28%: 39% of its predictions have ID `000`) and the
+    Bakerloo (40%: trains in Queen's Park sidings). Traced by hand: Victoria train 221 at Oxford
+    Circus, arrival 07:19:33 (bracket 49.5 s); its predictions from 07:08 to 07:18 were between 51 s
+    early and 51 s late.
 21. **Stability** (D-047).
+    **Method (2026-12-08) [AI-expanded]:** a change is the difference in TfL's expected time for the
+    same train, in the same trip, at the same station, from one fresh update to the next (one
+    prediction per train, station and update). Positive means TfL now says later. Only changes made on
+    the day itself are kept; each line-day's changes are saved to
+    `data/derived/changes_{line}_{day}.pkl.gz`.
+    **Day 1 (2026-12-08, 00:00 to 10:05), measured by the AI before my code ran:** median size of a
+    change 5 to 14 s on 10 lines, Bakerloo 24 s; changes over 60 s 2.5% (Hammersmith & City) to 11.9%
+    (Metropolitan); about a third of updates leave the expected time unchanged. Changes are smaller
+    under 4 minutes ahead (3 to 8 s on most lines) than from 4 minutes on (8 to 26 s).
 22. **Service status (SQ2, D-045).** Each prediction gets its line's status at that moment (the latest
     snapshot before it). Check: share of predictions with a status, and the status values seen.
 23. **Timetable baseline (SQ5, D-029).** First check whether TfL splits the saved timetables by day

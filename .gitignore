@@ -14,3 +14,4 @@ data/vps-2026-11-19.db
 /data/pilot-raw.tar.gz
 /data/vps-pilot-final.db
 /data/day1.db
+/data/derived/
