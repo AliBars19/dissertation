@@ -8,8 +8,9 @@ data/vps-2026-11-19.db
 /analysis/presenting/__pycache__
 /analysis/processing/__pycache__
 /analysis/__pycache__
-/analysis/output
+/analysis/output/*.csv
 /data/stopwatch_test.csv
 /data/vps-2-week-pilot1.db
 /data/pilot-raw.tar.gz
 /data/vps-pilot-final.db
+/data/day1.db
