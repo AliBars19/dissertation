@@ -241,15 +241,40 @@ that must pass before I start the next one.
     same response disagree on its position in 1% to 23% of cases, which the majority rule from the
     pilot settles. On the Circle line, one train's predictions disagree on its **direction** in 50.7% of
     cases (2.6% or less elsewhere), so the Circle line cannot use TfL's direction field (step 18).
+17b. **The four shared lines (D-052).** Circle, District, Hammersmith & City and Metropolitan
+    predictions are loaded together per day. A train shown under two or more of these labels in the
+    same response (same ID and position text) goes to its real line: the Circle if it appears in the
+    Circle data, otherwise the one label whose routes start or finish at its destination, otherwise
+    TfL's label stays. A prediction copied under two labels (same train, response, station and
+    platform) is kept once, from the newer TfL data. Check: per line, the share of predictions moved
+    in and the number of copies dropped; the Hammersmith & City station match (step 18) should rise.
+    **Day 1 (2026-12-08, 00:00 to 10:05), measured by the AI before my code ran:** the Circle goes
+    from 75,165 to 95,502 predictions (21.3% moved in, mostly from the Hammersmith & City), 23,117
+    copies (3.4% of the four lines' predictions) are dropped, and the Hammersmith & City station match
+    rises from 83.7% to 94.4%, with the Circle's order check unchanged at 99.9%.
 18. **Station order per branch, and the Circle line check.** Station order from TfL's
     `/Line/{id}/Route/Sequence/{inbound|outbound}`, fetched once and kept as small static files. Parsed
     station names are matched against the line's full station list from these files rather than the
     stations seen in that line's predictions (see step 16), with "&" read as "and" and full stops
-    ignored. For
-    the Circle line, every train's run of stations on day 1 is compared with the expected pattern
+    ignored. For the Circle line, every train's run of stations on day 1 is compared with the expected pattern
     (Hammersmith to Edgware Road, round the loop, back to Edgware Road, and the reverse), and the one
     exception for passing Edgware Road twice is built in (D-048). Check: the share of Circle trips
     that follow the pattern, reported, and what the others look like.
+    **(DONE 2026-12-08)** My run gave the same numbers as below. The 10 failed Bakerloo moves are all
+    one ID (236) used by two trains at once between 08:30 and 09:03; the Circle and Victoria failures
+    are 7 to 9.5 minutes with no update while the train ran 4 or 5 stations.
+    **Day 1 (2026-12-08, 00:00 to 10:05), measured by the AI before my code ran:** the 22 files (2.1 MB,
+    fetched 2026-12-08 11:31) hold 1 to 16 routes per line. TfL's own Circle route is the expected
+    pattern, with Edgware Road twice (D-048). Positions matched to a station on the line: 95.8% to
+    100% on every line except Hammersmith & City (83.7%). Moves from one station to the next that fit
+    a route (at most 3 stations apart): 97.2% (Metropolitan) to 100%, Circle 99.9%. What stays
+    unmatched is mostly real: trains passing stations they do not stop at (Neasden on the
+    Metropolitan, Ravenscourt Park and Stamford Brook on the Piccadilly), junctions, and "At Dagenham"
+    on the District, which could be either Dagenham station. The Hammersmith & City gap is a finding:
+    TfL lists predictions at the stations the Circle and Hammersmith & City share west of Edgware
+    Road under the Hammersmith & City only, so all 19 Circle trains on day 1 also appear in the
+    Hammersmith & City data, including while they are on the loop (Tower Hill, Monument and others,
+    6.7% of its predictions).
 19. **Trails and arrivals on every line.** Progress measured along the branch sequence that holds the
     train's stations. Check: criteria 1 and 2 per line on day 1; a line under 80% is flagged and
     looked into before going on (R-01 per line); the share of arrivals with a bracket over 60 s,

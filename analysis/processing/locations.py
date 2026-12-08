@@ -21,7 +21,8 @@ TEXT_FIXES = {
     "Heathrow Terminal 2,3": "Heathrow Terminals 2 & 3",  
     "Approachihng": "Approaching",                        
     "In between ": "Between ",
-    "Arriving At ": "Approaching "
+    "Arriving At ": "Approaching ",
+    "Paddington (Suburban)": "Paddington (H&C Line)"
 }
 
 def tidy(station):

@@ -890,3 +890,27 @@ Status values: `DECIDED`, `PROPOSED` (awaiting my decision or my consultant), `S
   40.3 s in the 10-second test hour), so the limit removes the worst cases without losing much data.
   Step 19 checks the share left out on day-1 data.
 
+## D-052: Trains on the four shared lines are given their real line
+- **Date:** 2026-12-08 · **Status:** DECIDED · **Decided by:** me
+- **Context:** On day 1, the same train (same ID, response and position text) appears under two
+  line labels in TfL's data: 58.6% of Circle train-moments also appear under the Hammersmith & City,
+  21.8% of Hammersmith & City ones under the District, and 23.9% of Metropolitan ones under the
+  Hammersmith & City. Between the Circle and the Hammersmith & City the predictions are split (each
+  station's prediction appears under one label only; Royal Oak and Hammersmith only ever appear as
+  Hammersmith & City). Between the Hammersmith & City and the District or Metropolitan many are
+  copied, usually with slightly different times because each line's data is of a different age.
+- **Decision:** For the Circle, District, Hammersmith & City and Metropolitan, predictions are loaded
+  together per day. A train shown under several labels at once goes to the Circle if it appears in
+  the Circle data, otherwise to the one label whose routes start or finish at its destination,
+  otherwise TfL's label stays. A copied prediction (same train, response, station and platform) is
+  kept once, from the newer TfL data. TfL's label is kept in a `tfl_label` column.
+- **Alternatives considered:** keeping TfL's labels and removing only the copies; giving each train
+  the label it appears under most often in the hour (tried on day 1: it sent Circle trains to the
+  Hammersmith & City, because they appear in that data for most of their trip).
+- **Reasoning:** **[AI-expanded]** Each prediction's error is right whatever its label, since the
+  position text is the same, but per-line results, network totals and the "line" factor in the
+  correction table (D-049) need each prediction counted once under the train's real line. TfL's
+  Circle data holds only trains going to Edgware Road (Circle) or Hammersmith, so a train in it is a
+  Circle train. On day 1 this moves 21.3% of the Circle's predictions in from other labels, drops
+  23,117 copies (3.4%), and raises the Hammersmith & City station match from 83.7% to 94.4%.
+

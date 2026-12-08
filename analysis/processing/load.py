@@ -152,3 +152,14 @@ def load_line_predictions(db_path, line, new_ids):
         raise e
     finally:
         con.close()
+
+def load_station_names(db_path):# station id to name for every station in db
+    con = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
+    try:
+        result = pandas.read_sql_query("SELECT naptan_id, name FROM stations", con)
+        return dict(zip(result["naptan_id"], result["name"]))
+    except Exception as e:
+        print("couldnt read station names")
+        raise e
+    finally:
+        con.close()
