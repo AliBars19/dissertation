@@ -43,6 +43,13 @@ from processing.main.errors import trip_predictions
 
 from processing.main.stretches import add_station_status
 
+from processing.main.timetable import load_station_timetable
+from processing.main.timetable import route_directions
+from processing.main.timetable import trip_directions
+from processing.main.timetable import next_trains
+from processing.main.timetable import add_timetable_hours
+from processing.main.timetable import timetable_table
+
 def day_windows(start, end, margin):# this locks in the window that were gna analyse but i added 30 mins either side so trains that cross over midnight arent left hanging or cut midway.
     days = pandas.date_range(pandas.Timestamp(start), pandas.Timestamp(end), freq="D", inclusive="left")
     return [(day, day - margin, day + pandas.Timedelta(days=1) + margin) for day in days]
@@ -51,13 +58,14 @@ def iso(moment):
     return moment.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def fresh_share(db_path,sequences, derived, status_folder,lines, start, end, margin):#hiys function analyses if data recieeved is new repeat or older data. hopefully it isnt too much odl
+def fresh_share(db_path,sequences, derived, status_folder, stations_folder,lines, start, end, margin):#hiys function analyses if data recieeved is new repeat or older data. hopefully it isnt too much odl
     rows = []
     unparsed = []
     horizons = []
     stabilities = []
     statuses=[]
     unread=[]
+    timetables=[]
 
     names = load_station_names(db_path)
 
@@ -113,7 +121,10 @@ def fresh_share(db_path,sequences, derived, status_folder,lines, start, end, mar
 
             on_trip, check_front = trip_predictions(split, moments)
             linked = link_predictions(on_trip, arrivals, terminus)
-            errors = add_station_status(add_status(usable_errors(linked, day), status), routes, names)            
+            timetable, unknown = load_station_timetable(stations_folder, line, day)
+            trip_dirs = trip_directions(chosen, route_directions(sequences, line))
+            errors = add_station_status(add_status(usable_errors(linked, day), status), routes, names)
+            errors = add_timetable_hours(errors, timetable)       
             errors.to_pickle(f"{derived}/errors_{line}_{day.date()}.pkl.gz")
             counted = line_open(errors)
             horizons.append(horizon_table(counted).assign(day=day.date()))
@@ -125,6 +136,13 @@ def fresh_share(db_path,sequences, derived, status_folder,lines, start, end, mar
             changes.to_pickle(f"{derived}/changes_{line}_{day.date()}.pkl.gz")
             counted_changes = line_open(changes)
             stabilities.append(stability_table(counted_changes).assign(day=day.date()))
+
+            trains, trains_left_out = next_trains(linked, arrivals, terminus, timetable, trip_dirs, day)
+            trains = add_timetable_hours(add_status(trains, status), timetable)
+            trains.to_pickle(f"{derived}/trains_{line}_{day.date()}.pkl.gz")
+            counted_trains = line_open(trains)
+            in_timetable = counted_trains[counted_trains["due"].notna() & ~counted_trains["after_timetable"]]
+            timetables.append(timetable_table(counted_trains).assign(day=day.date()))
 
             rows.append({
                 "day": day.date(),
@@ -169,6 +187,14 @@ def fresh_share(db_path,sequences, derived, status_folder,lines, start, end, mar
                 "changes_over_60s": round((counted_changes["change_s"].abs() > 60).mean(), 4),
                 "text_read": round(counted["text_read"].mean(), 4),
                 "relabelled": round((counted["station_status"] != counted["status"]).mean(), 4),
+                "timetabled_stops": timetable["naptan_id"].nunique(),
+                "unknown_schedules": unknown,
+                "after_timetable": round(counted["after_timetable"].mean(), 4),
+                "after_timetable_abs_s": round(counted.loc[counted["after_timetable"], "error_s"].abs().median(), 1),
+                "trains_left_out": trains_left_out,
+                "no_timetable": round(counted_trains["due"].isna().mean(), 4),
+                "tfl_next_abs_s": round(in_timetable["tfl_error_s"].abs().median(), 1),
+                "timetable_next_abs_s": round(in_timetable["timetable_error_s"].abs().median(), 1)
                 })
 
-    return pandas.DataFrame(rows), pandas.concat(unparsed).value_counts(), pandas.concat(horizons), pandas.concat(stabilities), pandas.concat(statuses), pandas.concat(unread).value_counts()
+    return pandas.DataFrame(rows), pandas.concat(unparsed).value_counts(), pandas.concat(horizons), pandas.concat(stabilities), pandas.concat(statuses), pandas.concat(unread).value_counts(), pandas.concat(timetables)

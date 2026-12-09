@@ -23,7 +23,7 @@ def split_clashes(matched):# d53 is utilised where one id used by two trains at 
     return matched, counts
 
 def train_moments(matched):# one row per train per response
-    rows = matched[matched["state"].notna() & matched["location_naptan"].notna()].copy()
+    rows = matched[matched["state"].isin(STATE_RANKING.keys()) & matched["location_naptan"].notna()].copy()
     rows["pos"] = rows["state"] + " " + rows["location_naptan"]
 
     moments = rows.groupby(["train", "request_id"]).agg(

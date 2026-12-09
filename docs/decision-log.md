@@ -1020,3 +1020,75 @@ Status values: `DECIDED`, `PROPOSED` (awaiting my decision or my consultant), `S
   Metropolitan 32.1%, District 12.2%, Central 2.8%, Jubilee 1.2%. 702 usable errors (Bakerloo 220,
   Jubilee 374, Metropolitan 108) were at stations inside a "No service" stretch, so TfL was still
   showing trains there.
+- **Update 2026-12-09 (a "No service" stretch at the end of the line) [AI-expanded]:** a named end
+  of a "No service" stretch is left out because trains still turn there, unless it is the end of the
+  line, where no train can turn beyond it; then it has no service too. On day 2 the Bakerloo text "No
+  service between Elephant & Castle and Lambeth North while we respond to a fire alert. GOOD SERVICE on
+  the rest of the line." named two neighbouring stations, so with both ends left out nothing was
+  covered, the text counted as unread, and 4,723 usable errors took the line's "Part Suspended". Now
+  Elephant & Castle has no service and the rest of the line takes what the text says for it (Good
+  Service here; Severe Delays when the text says "SEVERE DELAYS on the rest of the line"). Day 1 is
+  unchanged: no usable errors were made at Harrow & Wealdstone while it was suspended.
+
+## D-058: The timetable baseline uses every station's own timetable, fetched daily
+- **Date:** 2026-12-09 · **Status:** DECIDED · **Decided by:** me
+- **Decision:** The published timetable for SQ5 (D-029) is each station's own timetable
+  (`/Line/{id}/Timetable/{stopId}?direction=inbound` and `outbound`) for every station on every line,
+  fetched once a day on the VPS by a small script run by cron, separate from the logger, from
+  9 December. The end-of-line timetables that `Timetable.java` saves every day (D-045) are kept, to show
+  when TfL changes a timetable. Day 1 (8 December) has no station timetables and is left out of SQ5
+  only, leaving 13 of the 14 days.
+  - **Schedules:** each date takes the schedule whose name covers its weekday (Monday - Thursday,
+    Monday - Friday, Friday, Saturday (also Good Friday), Saturdays and Public Holidays, Sunday, and
+    Tuesdays, Wednesdays and Thursdays on the Piccadilly); a name not on the list is counted and
+    reported. Hours past 24 belong to the next morning (a schedule runs from about 03:00 to 03:00).
+  - **Next train:** at each moment (each new TfL response), for each station and direction, three
+    answers to "when does the next train arrive?": TfL's soonest prediction for a train that has not
+    arrived yet (only predictions naming their trip's destination, D-055); the first timetabled train
+    at or after the moment, taking the published minute as it is; and the first inferred arrival after
+    the moment, which is the real answer. A moment is kept if that arrival's bracket is 60 s or less
+    (D-051) and it comes within 30 minutes. The direction is the one of the route the train's trip
+    follows, because TfL's direction field fails on the Circle and the Waterloo & City (step 17).
+    Errors are reported by line and time band (D-049).
+  - **After timetable (D-029):** a train arriving after its station's last timetabled train of the
+    day, and before 10 minutes ahead of the next day's first, is labelled "after timetable"; these are
+    reported separately and left out of the SQ5 table.
+- **Alternatives considered:** the timetable built from the two ends of each line (the plan in D-029)
+  with a note that some lines are incomplete; the ends plus every station where trains start (turn-back
+  stations and depots); every station once, then again only when an end file changes; reading each
+  published minute as its midpoint (+30 s);
+  counting a train timetabled for the current minute as still due; using the 9 December station
+  timetables for 8 December as well.
+- **Reasoning:** **[AI-expanded]** A timetable fetched at a line's end lists only trains that start
+  there, so every train that starts part-way along the line is missing. Measured by the AI on day 1
+  (07:00 to 10:00): on the Central line the end timetables give 3,300 train calls at its stations, the
+  stations' own timetables 4,790, and 4,107 arrivals were inferred; at Notting Hill Gate eastbound
+  between 07:00 and 08:00 the end timetables give 12 trains, the station's own 25, and 23 were
+  inferred. On the Victoria and Northern lines the two sources agree within 2%. Comparing end
+  timetables with inferred arrivals on all lines points to the same gap on the Hammersmith & City (50%
+  more trains seen than timetabled), Central (24%) and Piccadilly (16%). The station timetables give
+  the time at the station itself, so nothing has to be added up from journey times. The fetch is 768
+  requests a day (384 stations, two directions), about 9 MB a day compressed. A terminus has no
+  timetable for the direction its trains arrive in, so arrivals at a terminus have no timetable answer.
+  On the prototype (8 December 00:00 to 10:05 with the 9 December station timetables, Victoria,
+  Central and Northern), the timetable's median absolute error is 38.1, 84.4 and 61.8 s taking the
+  minute as published, against 41.5, 76.9 and 53.2 s with +30 s and 68.2, 103.2 and 73.4 s counting
+  the current minute as due. The choice moves the result by up to 30 s; taking the minute as published
+  adds no assumption of my own, and the +30 s version is reported as a check. A train at the platform
+  keeps a prediction of 0 seconds until it leaves; comparing that with the following train would
+  charge TfL a whole gap between trains, so TfL's answer is its soonest train still to arrive. Some
+  first trains reach a station up to 10 minutes before its first timetabled time (Central), which is
+  why the after-timetable label stops 10 minutes before the first train. Ends plus turn-back stations
+  would need about 100 to 150 requests a day instead of 768, but day 1 (a Tuesday morning) shows 55
+  stations outside the ends where 3 or more trips started, a mix of real turn-backs (Queen's Park 39,
+  Kennington 20, White City 15), depots (Northfields 14) and gaps in tracking (Leicester Square, Green
+  Park); it has no evenings or weekends, and disruptions add false ones. A station's timetable also
+  lists every train leaving it, not only those starting there, so trains passing a turn-back station
+  would have to be matched by time and removed, where the end files were already a minute out. A
+  missed start point loses trains without warning. Every station a day costs about 120 MB over 13
+  days, about 0.5% of the collection (the database grows about 70 MB an hour), so I chose it as the
+  safer option (2026-12-09). The 8 December data can only
+  be compared with a timetable fetched a day later, which would assume nothing changed overnight;
+  between 7 and 8 December the District and Piccadilly end timetables did change.
+- **Effect on the research question:** none; SQ5 is answered on 13 days instead of 14.
+- **Licence:** TfL Unified API data, already covered by L-01.

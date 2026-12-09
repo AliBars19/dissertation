@@ -2,6 +2,10 @@ import pandas
 
 HORIZON_EDGES = [0, 1, 2, 4, 8, 15, 30, float("inf")]
 HORIZON_LABELS = ["0-1", "1-2", "2-4", "4-8", "8-15", "15-30", "30+"]
+
+TIME_EDGES = [0, 5, 7, 10, 16, 19, 24]
+TIME_LABELS = ["night", "05-07", "07-10", "10-16", "16-19", "19-24"]
+
 MAX_BRACKET_S=60
 
 def trip_predictions(split, moments):
@@ -50,3 +54,6 @@ def horizon_table(errors):
         predictions=("error_s", "size"),
         median_abs_s=("abs_error_s", "median"),
         median_signed_s=("error_s", "median")).reset_index()
+
+def time_band(times):
+    return pandas.cut(times.dt.hour, TIME_EDGES, labels=TIME_LABELS, right=False)

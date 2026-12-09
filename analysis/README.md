@@ -355,10 +355,72 @@ that must pass before I start the next one.
     Severe Delays 14,227 (78.3 s), Minor Delays 8,077 (75.8 s) and No Service 220 (61.3 s), against
     Good Service 18,056 (57.3 s). Causes named: Neasden (Jubilee, Metropolitan) and Wembley Central
     (Bakerloo). 702 usable errors were at stations inside a "No service" stretch (D-057 update).
-23. **Timetable baseline (SQ5, D-029).** First check whether TfL splits the saved timetables by day
+23. **Timetable baseline (SQ5, D-029).** (DONE 2026-12-09) First check whether TfL splits the saved timetables by day
     type (Monday to Thursday, Friday, Saturday, Sunday). Then each station's next timetabled train
     at each moment against the inferred arrival, error by time of day, and each station's
     timetabled last time for the "after timetable" label.
+    **23a, day types, checked by the AI on 2026-12-09:** yes. The 36 end-of-line files hold 9 schedule
+    names: Monday - Thursday, Monday - Friday, Friday, Saturday (also Good Friday), Saturdays and
+    Public Holidays, Sunday, and, on the Piccadilly only, Tuesdays, Wednesdays and Thursdays (a
+    temporary timetable with no Monday, Friday or weekend schedule in the 8 December files). The
+    Waterloo & City has Monday - Friday only. Each schedule runs from about 03:00 to 03:00, with hours
+    past 24 (up to 26:59 on Night Tube nights). Times are whole minutes. Between 7 and 8 December the
+    District and Piccadilly files changed and the other nine lines' did not.
+    **REVISED 2026-12-09 (D-058):** the end-of-line files miss every train that starts
+    part-way along a line (Central: 3,300 timetabled calls against 4,107 inferred arrivals, 07:00 to
+    10:00 on day 1), so the baseline uses each station's own timetable, fetched daily on the VPS from
+    9 December by a script outside the logger. Day 1 is left out of SQ5.
+    **Method (D-058) [AI-expanded]:** at each new TfL response, for each station and direction (from
+    the route the trip follows): TfL's soonest train still to arrive, the first timetabled train at or
+    after the moment, and the first inferred arrival after it (bracket 60 s or less, within 30
+    minutes). Errors by line and time band. Arrivals after a station's last timetabled train, until 10
+    minutes before the next first train, are labelled "after timetable" (usable errors too) and kept
+    out of the SQ5 table. Outputs `trains_{line}_{day}.pkl.gz` in `data/derived/`.
+    **Prototype, measured by the AI before my code ran** (8 December 00:00 to 10:05, with the
+    9 December station timetables, Victoria, Central and Northern only): 19% to 21% of moments left out
+    (mostly brackets over 60 s); median absolute error of the next train, TfL against timetable:
+    Victoria 28.3 against 38.1 s, Central 28.3 against 84.4 s, Northern 30.0 against 61.8 s. Usable
+    errors after timetable: 0.6% to 0.7%. Check on my run: day 2, all 11 lines.
+    **Day 2 so far (9 December 00:00 to 13:31, `data/main.db` from `data/pull.sh`), measured by the AI
+    before my code ran:** the station fetch gave 733 timetables and 35 empty answers (line ends in
+    their arriving direction). Median absolute error of the next train, TfL against timetable:
+    Bakerloo 40.4 / 67.0 s, Central 30.9 / 87.9, Circle 48.0 / 122.9, District 31.9 / 94.0, Hammersmith
+    & City 36.1 / 128.0, Jubilee 29.9 / 58.1, Metropolitan 37.9 / 107.7, Northern 30.1 / 66.9,
+    Piccadilly 32.4 / 73.1, Victoria 28.6 / 38.0. The timetable is mostly early (trains later than
+    planned); its one win is the Victoria line from 05:00 to 07:00 (22.4 s against TfL's 30.5 s).
+    Moments left out: 17% to 27% (mostly brackets over 60 s). Usable errors after timetable: 0% to
+    0.96%, Metropolitan 2.26% (median 241 s). The Waterloo & City cannot be compared: both stations are
+    termini, so the next train is always an arriving one, which has no timetable (88.5% of moments).
+    **Found on day 2 and settled (2026-12-09):** a bare position text "Uxbridge" (32 predictions,
+    Metropolitan and Hammersmith & City, 05:39 to 06:06) stopped the run with a `KeyError` in
+    `train_moments`, because an unparsed text kept its station; only the four states now follow a
+    train, as D-030 says, and unparsed texts stay counted (step 16). A Bakerloo text "No service between
+    Elephant & Castle and Lambeth North" names two neighbouring stations, so with both ends excluded
+    nothing was covered and 4,723 errors fell back to the line's "Part Suspended"; a named end that is
+    the end of the line now counts as having no service (D-057 update). `unknown_schedules` counted a
+    Circle route that only runs on Sundays; it now counts only schedule names the code does not know.
+    Day 1 is unchanged by all three. With them, day 2 so far (measured by the AI before my run) has
+    `unknown_schedules` 0 on every line and the Bakerloo's status split into Good Service 103,689
+    errors (61.7 s) and No Service 154 (118.3 s), with no "Part Suspended" left; every other number
+    above is unchanged. Pulls use `data/pull.sh` (option B: one logger save failed during
+    the 12-second copy on 9 December, about 0.01% of a day; the count is printed on every pull).
+
+    **My run (2026-12-09, day 2 to 13:31):** every number matched the AI's measurement above, line by
+    line, including the Bakerloo and Piccadilly status splits (Piccadilly: Good Service 364,137, No
+    Service 475 at 106.8 s, also changed by the end-of-line rule). One text is still unread: "Severe
+    delays between High Barnet and Finchley Central and Mill Hill East" (1,677 Northern errors, 0.32%
+    of its day), which falls back to the line's status and is reported, not fixed.
+
+**Where I am (2026-12-09):** steps 13 to 23 done.
+
+| Step | What is left | Needs | When |
+|---|---|---|---|
+| 24 | Correction table (D-049), built and tested on the dry-run split | Step 23 | Now |
+| 26 | Dry run on days 1 and 2 (day 1 for week 1, day 2 for week 2) | Full day 2: `bash data/pull.sh` after 10 Dec 00:00 | From 10 Dec |
+| 25 | Results tables and charts | Step 26 | After 26 |
+| 27 | Final run on 8 to 22 December | `bash data/pull.sh` after 22 Dec 00:00, stopwatch timings | After 22 Dec |
+| - | 20+ stopwatch timings, including a branching line and the Circle | A day on the Tube | Before 21 Dec |
+| - | Watch `unknown_schedules` on Friday to Monday (Piccadilly has only Tuesday to Thursday schedules) | Daily station fetch (cron, 03:30 UTC) | Each pull |
 24. **Correction table and test (H1, D-049).** Built on week 1 with every factor known at prediction
     time and the fallback levels, tested on week 2. Check: the share of week-2 predictions corrected
     at each level.

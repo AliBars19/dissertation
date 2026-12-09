@@ -24,6 +24,10 @@ def stretch_stations(start, end, ends_count, routes, stations, names):# every st
             if first in route and last in route and (via is None or via in route):
                 i, j = sorted([route.index(first), route.index(last)])
                 found.update(route[i:j + 1] if ends_count else route[i + 1:j])
+                if not ends_count and i == 0:
+                    found.add(route[i])
+                if not ends_count and j == len(route) - 1:
+                    found.add(route[j])  
     return found
 
 
