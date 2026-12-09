@@ -411,12 +411,11 @@ that must pass before I start the next one.
     delays between High Barnet and Finchley Central and Mill Hill East" (1,677 Northern errors, 0.32%
     of its day), which falls back to the line's status and is reported, not fixed.
 
-**Where I am (2026-12-09):** steps 13 to 24 done. Steps 25 and 26 run end to end by the AI on a scratch copy (results under each step), so I type them next.
+**Where I am (2026-12-09):** steps 13 to 25 done. Step 26 is one uninterrupted run on the whole of 8 and 9 December, overnight after the next pull.
 
 | Step | What is left | Needs | When |
 |---|---|---|---|
-| 26 | Dry run on days 1 and 2 (day 1 for week 1, day 2 for week 2) | Full day 2: `bash data/pull.sh` after 10 Dec 00:00 | From 10 Dec |
-| 25 | Results tables and charts | Step 26 | After 26 |
+| 26 | One uninterrupted run of `main_data.py` on the whole of 8 and 9 December (remove the `'''` lines) | `bash data/pull.sh` after 10 Dec 00:00 | Night of 10 Dec |
 | 27 | Final run on 8 to 22 December | `bash data/pull.sh` after 22 Dec 00:00, stopwatch timings | After 22 Dec |
 | - | 20+ stopwatch timings, including a branching line and the Circle | A day on the Tube | Before 21 Dec |
 | - | Watch `unknown_schedules` on Friday to Monday (Piccadilly has only Tuesday to Thursday schedules) | Daily station fetch (cron, 03:30 UTC) | Each pull |
@@ -447,7 +446,14 @@ that must pass before I start the next one.
     **My run (2026-12-09):** every number above matched, line by line, including the interval and the
     share at each level.
 25. **Results tables and charts** in `analysis/output/main/`, including predictions over 30 minutes
-    out (D-047).
+    out (D-047). (DONE 2026-12-09 on the dry-run days) Every table is pooled over all days from the
+    saved per-day files, so medians are of all rows, never of daily medians: error and changes by
+    horizon, time band and status, the SQ5 timetable table over the days with station timetables,
+    the H1 table, the share corrected at each level and the next-train table, as CSVs, plus six
+    charts (four heatmaps, the H1 dumbbell, the next-train dots). **My run (2026-12-09):** all nine
+    CSVs the AI also made were identical, byte for byte, to the AI's dry run. Worth noting for the
+    write-up: errors over 30 minutes out are few and wild (Metropolitan median 489 s), and the error
+    nearly triples from under a minute out (18 to 26 s) to 8 to 15 minutes out (54 to 86 s).
 26. **Dry run on days 1 and 2**, with day 1 standing in for week 1 and day 2 for week 2, so every step
     runs end to end before 22 December.
     **Run by the AI on 2026-12-09 on a scratch copy, before my code:** steps 13 to 25 end to end on 8
