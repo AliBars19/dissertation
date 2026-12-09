@@ -26,7 +26,6 @@ def pick_schedule(schedules, date):
 
 def load_station_timetable(folder, line, day):# every station's own timetable, for the day before, the day and the day after
     rows = []
-    unknown = []
     unknown = set()
 
     for path in glob.glob(f"{folder}/{day.date()}/{line}_*.json.gz"):
@@ -65,7 +64,7 @@ def trip_directions(chosen, directions):
 def next_trains(linked, arrivals, terminus, timetable, trip_dirs, day):
     coming = linked[linked["arrival"] > linked["tfl_newest_timestamp"]].join(trip_dirs, on="trip")
     soonest = coming.sort_values("time_to_station").drop_duplicates(["request_id", "naptan_id", "route_direction"])
-    soonest = soonest[["line_id", "tfl_newest_timestamp", "naptan_id", "route_direction", "expected_arrival", "time_to_station"]]
+    soonest = soonest[["line_id", "tfl_newest_timestamp", "naptan_id", "platform_name", "destination_naptan_id", "route_direction", "expected_arrival", "time_to_station", "horizon"]]
     soonest = soonest.rename(columns={"route_direction": "direction"})
     soonest = soonest.astype({"naptan_id": "str", "expected_arrival": "datetime64[ns, UTC]"}).sort_values("tfl_newest_timestamp")
 

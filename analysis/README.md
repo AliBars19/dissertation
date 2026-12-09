@@ -411,22 +411,49 @@ that must pass before I start the next one.
     delays between High Barnet and Finchley Central and Mill Hill East" (1,677 Northern errors, 0.32%
     of its day), which falls back to the line's status and is reported, not fixed.
 
-**Where I am (2026-12-09):** steps 13 to 23 done.
+**Where I am (2026-12-09):** steps 13 to 24 done. Steps 25 and 26 run end to end by the AI on a scratch copy (results under each step), so I type them next.
 
 | Step | What is left | Needs | When |
 |---|---|---|---|
-| 24 | Correction table (D-049), built and tested on the dry-run split | Step 23 | Now |
 | 26 | Dry run on days 1 and 2 (day 1 for week 1, day 2 for week 2) | Full day 2: `bash data/pull.sh` after 10 Dec 00:00 | From 10 Dec |
 | 25 | Results tables and charts | Step 26 | After 26 |
 | 27 | Final run on 8 to 22 December | `bash data/pull.sh` after 22 Dec 00:00, stopwatch timings | After 22 Dec |
 | - | 20+ stopwatch timings, including a branching line and the Circle | A day on the Tube | Before 21 Dec |
 | - | Watch `unknown_schedules` on Friday to Monday (Piccadilly has only Tuesday to Thursday schedules) | Daily station fetch (cron, 03:30 UTC) | Each pull |
-24. **Correction table and test (H1, D-049).** Built on week 1 with every factor known at prediction
+24. **Correction table and test (H1, D-049).** (DONE 2026-12-09 on the dry-run split) Built on week 1 with every factor known at prediction
     time and the fallback levels, tested on week 2. Check: the share of week-2 predictions corrected
     at each level.
+    **Settled 2026-12-09 (D-049 REVISED):** H1 judged on the median absolute error with the mean shown;
+    the cell uses the station's own status and TfL's `platformName` for direction; one pooled verdict
+    with a 95% interval from 1,000 resamples of whole train-days. **Method [AI-expanded]:** five
+    tables, one per level (all eight factors; without destination; without status; without day type;
+    line, horizon and time band only), each keeping cells with at least 30 build errors; a test
+    prediction takes the most detailed cell it finds and subtracts that cell's median signed error;
+    with no cell it is left as TfL gave it. The same correction is applied to TfL's next train in the
+    SQ5 comparison, so the next-train frame now carries the prediction's platform, destination,
+    horizon and station status.
+    **Dry run, measured by the AI before my code ran (build 8 December, all of it from the 9 December
+    copy; test 9 December to 13:31):** median absolute error over all lines 58.2 s for TfL, 38.8 s
+    corrected (mean 91.0 s and 66.8 s); gain 18.7 to 20.3 s (95% interval). Every line improves except
+    the Waterloo & City (21.7 s to 24.5 s on 172 errors, 45% of them with no cell). Per line, TfL then
+    corrected: Bakerloo 61.8 / 45.7, Central 53.6 / 39.2, Circle 70.9 / 39.8, District 65.6 / 38.8,
+    Hammersmith & City 61.9 / 38.1, Jubilee 64.1 / 35.6, Metropolitan 63.6 / 39.0, Northern 56.0 / 39.1,
+    Piccadilly 59.5 / 42.6, Victoria 42.7 / 30.9. Share corrected at the most detailed level: 4.5%
+    (Jubilee) to 98% (Victoria); the Bakerloo and Jubilee mostly fall back to "without status" because
+    8 December had delays on those lines and 9 December did not. Next train (SQ5), timetable / TfL /
+    corrected: for example Circle 122.9 / 48.0 / 30.1, Victoria 38.0 / 28.6 / 22.8. A Monday building
+    a Tuesday is the easiest case; week 1 to week 2, with its weekend and different disruptions, is the
+    real test.
+    **My run (2026-12-09):** every number above matched, line by line, including the interval and the
+    share at each level.
 25. **Results tables and charts** in `analysis/output/main/`, including predictions over 30 minutes
     out (D-047).
 26. **Dry run on days 1 and 2**, with day 1 standing in for week 1 and day 2 for week 2, so every step
     runs end to end before 22 December.
+    **Run by the AI on 2026-12-09 on a scratch copy, before my code:** steps 13 to 25 end to end on 8
+    December (whole day) and 9 December (to 13:31) with no errors. Processing one whole day of all 11
+    lines took about 20 minutes, steps 24 and 25 about 2.5 minutes. Fourteen days in one go would take
+    about 4.5 hours. I keep one script and run the final run overnight (decided 2026-12-09); the
+    pulled copy stays `data/main.db` so each pull only sends what changed.
 27. **Final run once** on the whole window after 22 December 00:00, plus the stopwatch check on the
     main data (my re-timed trains, D-040).

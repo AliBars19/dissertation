@@ -38,6 +38,8 @@ numbered last so that SQ1 to SQ4 keep the numbers they have in the PDD.
 ### Hypothesis
 - H1 (for SQ3): The correction reduces mean absolute error on held-out data, compared with TfL's
   original predictions.
+  **REVISED 2026-12-09:** judged on the median absolute error, with the mean reported beside it, so
+  that H1 is measured the same way as every other result (D-047, D-049).
 
 ## Definitions to pin down (each one becomes a decision in the log)
 - [x] "Accurate": which error measure? Signed or absolute? Per prediction or per train? Median absolute

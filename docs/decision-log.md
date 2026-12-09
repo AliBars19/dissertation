@@ -863,6 +863,19 @@ Status values: `DECIDED`, `PROPOSED` (awaiting my decision or my consultant), `S
   leak the answer. Weather, crowding and events would also change the error but were not collected.
   Week 1 holds only one Saturday and one Sunday, so weekend cells are thin and will often fall back.
   The test on week 2, which the table never saw, shows honestly whether the extra detail helps.
+- **REVISED 2026-12-09 (before any correction code was written):** three details settled by me.
+  (1) **H1 is judged on the median absolute error**, like every other result (D-047); the mean
+  absolute error is reported beside it. `docs/research-question.md` said "mean" and has a dated note.
+  (2) **The status in the cell is the prediction's own station status** (step 22), not the line's, so
+  a "Part Suspended" line does not put working stations in the same cell as closed ones. (3)
+  **Direction is TfL's `platformName`** (for example "Westbound - Platform 1"), published with each
+  prediction, because TfL's `direction` field is blank or wrong on the Circle and Waterloo & City
+  (found in step 23), and the inbound/outbound of the trip's route is worked out from later positions,
+  which would leak a little of the answer. **The verdict is pooled:** H1 is answered once on all
+  week-2 predictions, with a 95% interval from 1,000 resamples of whole train-days (line, train ID
+  and day); each line's result is shown but is not the test. **[AI-expanded]** Eleven separate tests
+  at 95% would give about one false pass by chance, and the Waterloo & City has too few errors for a
+  verdict of its own.
 
 ## D-050: The analysis runs on my laptop, one line and one day at a time
 - **Date:** 2026-12-08 · **Status:** DECIDED · **Decided by:** me

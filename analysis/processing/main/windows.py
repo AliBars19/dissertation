@@ -138,7 +138,7 @@ def fresh_share(db_path,sequences, derived, status_folder, stations_folder,lines
             stabilities.append(stability_table(counted_changes).assign(day=day.date()))
 
             trains, trains_left_out = next_trains(linked, arrivals, terminus, timetable, trip_dirs, day)
-            trains = add_timetable_hours(add_status(trains, status), timetable)
+            trains = add_timetable_hours(add_station_status(add_status(trains, status), routes, names), timetable)
             trains.to_pickle(f"{derived}/trains_{line}_{day.date()}.pkl.gz")
             counted_trains = line_open(trains)
             in_timetable = counted_trains[counted_trains["due"].notna() & ~counted_trains["after_timetable"]]
