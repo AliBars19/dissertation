@@ -673,6 +673,15 @@ Status values: `DECIDED`, `PROPOSED` (awaiting my decision or my consultant), `S
   two trains arrive in neighbouring minutes, as at Euston at 16:15 and 16:16 on 1 December. My train
   numbers fall in the same range as TfL's `vehicleId` (201 to 277), so matching on them removes that
   risk. Decided before any pilot data was analysed.
+- **Update 2026-12-09 (the main study's timings):** my main-study timings go in a new file,
+  `data/stopwatch-main.csv`, with a `line` column (`arrival_utc, line, station, direction,
+  train_number, notes`), because train numbers repeat across lines and stations such as Green Park
+  serve three lines. The direction is written as the platform sign says it (Northbound, Eastbound,
+  Inner Rail) and is matched to the start of TfL's `platformName` for that train at that station,
+  which is right on every line, where the pilot only knew the Victoria's Southbound and Northbound.
+  Everything else stays as above: the middle of the minute, the same train within 180 s, else the
+  nearest train, flagged. Criteria 3 is unchanged (median within 30 s on at least 20 timings over at
+  least 2 days).
 
 ## D-041: Stops I made to the logger myself are not gaps for criteria 5
 - **Date:** 2026-12-03 · **Status:** DECIDED · **Decided by:** me
@@ -1105,3 +1114,20 @@ Status values: `DECIDED`, `PROPOSED` (awaiting my decision or my consultant), `S
   between 7 and 8 December the District and Piccadilly end timetables did change.
 - **Effect on the research question:** none; SQ5 is answered on 13 days instead of 14.
 - **Licence:** TfL Unified API data, already covered by L-01.
+
+## D-059: The final copy is taken after the logger is stopped, straight from its database
+- **Date:** 2026-12-09 · **Status:** DECIDED · **Decided by:** me
+- **Decision:** After the window ends (22 December 00:00 UTC) I stop the logger, then run
+  `bash data/pull.sh final`, which checks that the logger is stopped and that no unfinished save is
+  left (`logger.db-journal`), and copies `logger.db` itself to `data/main.db`. Pulls during the
+  collection keep the backup method (option B).
+- **Alternatives considered:** also copying the raw files to the laptop each pull and deleting the
+  copied days on the VPS; leaving it until 22 December.
+- **Reasoning:** **[AI-expanded]** Measured on 9 December, about 44 hours in: 37.1 GB free of 49.7 GB,
+  the database at 3.4 GB growing about 1.9 GB a day, raw files at 2.3 GB growing about 1.2 GB a day.
+  At that rate raw files stop at 3 GB free (D-043) around 20 December, and the database fills the
+  rest around 22 December 09:00, about 9 hours after the window ends. A backup copy needs the
+  database's size free again (about 26 GB at the end), so the backup method stops working once free
+  space falls below the database plus 5 GB, around 15 December. With the logger stopped nothing
+  writes to the database, so a plain copy is safe and needs no space on the VPS.
+- **Effect on the research question:** none.

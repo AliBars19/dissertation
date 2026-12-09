@@ -13,6 +13,11 @@ from presenting.main_charts import heatmap
 from presenting.main_charts import h1_chart
 from presenting.main_charts import next_train_chart
 
+from processing.main.load import load_station_names
+from processing.main.stopwatch import match_main_stopwatch
+from processing.pilot.stopwatch import load_stopwatch
+from processing.common.criteria import criteria3
+
 LINES = [
     "bakerloo",
     "central",
@@ -36,6 +41,8 @@ derived = "/home/alibars/Downloads/UNI/Year 3/dissertation/data/derived"
 
 status_folder = "/home/alibars/Downloads/UNI/Year 3/dissertation/data/status"
 stations_folder = "/home/alibars/Downloads/UNI/Year 3/dissertation/data/timetables/stations"
+
+stopwatch_csv = "/home/alibars/Downloads/UNI/Year 3/dissertation/data/stopwatch.csv"
 
 out = Path(__file__).parent / "output" / "main"
 out.mkdir(parents=True, exist_ok=True)
@@ -89,3 +96,9 @@ heatmap(tables["error_status"], "station_status", "median_abs_s", "Median absolu
 heatmap(tables["change_horizon"], "horizon", "share_over_60s", "Share of prediction changes over 60 s by how far ahead (minutes)", out / "change_horizon.png", percent=True)
 h1_chart(h1, interval, out / "h1.png")
 next_train_chart(next_by_line, out / "next_train.png")
+
+names = load_station_names(db_path)
+matches = match_main_stopwatch(load_stopwatch(stopwatch_csv), derived, sq_path, names)
+print(matches.to_string())
+print(criteria3(matches))
+matches.to_csv(out / "stopwatch_matches.csv", index=False)

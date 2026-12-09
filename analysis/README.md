@@ -463,3 +463,15 @@ that must pass before I start the next one.
     pulled copy stays `data/main.db` so each pull only sends what changed.
 27. **Final run once** on the whole window after 22 December 00:00, plus the stopwatch check on the
     main data (my re-timed trains, D-040).
+    **Prepared 2026-12-09:** the stopwatch check for the main data (D-040 update): each day's inferred
+    arrivals are saved with the platform TfL named for that train (`arrivals_{line}_{day}.pkl.gz`),
+    and my timings in `data/stopwatch-main.csv` are matched on line, station, platform direction and
+    train number. **Tested by the AI before my code, on six made-up timings on 9 December**
+    (`data/stopwatch-main-test.csv`): Green Park northbound trains 223 and 276 matched at +28.4 s and
+    -11.9 s; a wrong train number fell back to the nearest train (236, -1.8 s, flagged); at Camden
+    Town, where trains 132 and 060 arrived northbound at the same moment, the train number picked
+    132 (+23.3 s) where the nearest-train rule alone would have picked 060; Blackfriars eastbound on
+    the Circle matched 211 at -16.7 s; 02:30 with the line closed was unmatched. The final copy is
+    taken with the logger stopped (D-059): `bash data/pull.sh final`. **Steps for 22 December:**
+    stop the logger, pull with `final`, set `start`/`end` to 8 and 22 December, `BUILD_DAYS` 8 to 14,
+    `TEST_DAYS` 15 to 21, `SQ5_DAYS` 9 to 21 and the real stopwatch file, then run overnight.

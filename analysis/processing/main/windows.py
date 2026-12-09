@@ -50,6 +50,8 @@ from processing.main.timetable import next_trains
 from processing.main.timetable import add_timetable_hours
 from processing.main.timetable import timetable_table
 
+from processing.main.stopwatch import day_arrivals
+
 def day_windows(start, end, margin):# this locks in the window that were gna analyse but i added 30 mins either side so trains that cross over midnight arent left hanging or cut midway.
     days = pandas.date_range(pandas.Timestamp(start), pandas.Timestamp(end), freq="D", inclusive="left")
     return [(day, day - margin, day + pandas.Timedelta(days=1) + margin) for day in days]
@@ -121,6 +123,7 @@ def fresh_share(db_path,sequences, derived, status_folder, stations_folder,lines
 
             on_trip, check_front = trip_predictions(split, moments)
             linked = link_predictions(on_trip, arrivals, terminus)
+            day_arrivals(arrivals, terminus, linked, line, day).to_pickle(f"{derived}/arrivals_{line}_{day.date()}.pkl.gz")
             timetable, unknown = load_station_timetable(stations_folder, line, day)
             trip_dirs = trip_directions(chosen, route_directions(sequences, line))
             errors = add_station_status(add_status(usable_errors(linked, day), status), routes, names)
