@@ -15,6 +15,6 @@ data/vps-2026-11-19.db
 /data/derived/
 /data/status/
 /data/timetables/
-/data/main.db
+/data/*.db
 
 *__pycache__
