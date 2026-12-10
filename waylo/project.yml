@@ -1,0 +1,44 @@
+name: Waylo
+options:
+  deploymentTarget:
+    iOS: "17.0"
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  WayloCore:
+    type: library.static
+    platform: iOS
+    sources:
+      - Sources/WayloCore
+  Waylo:
+    type: application
+    platform: iOS
+    sources:
+      - Sources/waylo
+      - Assets.xcassets
+    dependencies:
+      - target: WayloCore
+    info:
+      path: Generated/Info.plist
+      properties:
+        CFBundleDisplayName: Waylo
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        ITSAppUsesNonExemptEncryption: false
+    settings:
+      base:
+        PRODUCT_NAME: Waylo
+        PRODUCT_BUNDLE_IDENTIFIER: uk.co.waylo.app
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: Apple Distribution
+        DEVELOPMENT_TEAM: ${APPLE_TEAM_ID}
+        PROVISIONING_PROFILE_SPECIFIER: ${PROFILE_UUID}
+    scheme: {}

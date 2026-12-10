@@ -17,3 +17,6 @@ UNI-Docs/
 *.p8
 *.mobileprovision
 credentials.json
+/waylo/Waylo.xcodeproj
+/waylo/Generated/
+
