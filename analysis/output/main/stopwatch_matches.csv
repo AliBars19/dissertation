@@ -1,0 +1,7 @@
+stopwatch,line,station,train_number,matched,nearest_is_same,matched_by,difference_s,vehicle_id,seen_at
+2026-12-09 08:00:30+00:00,victoria,Green Park,223,True,True,train,28.4315,223,True
+2026-12-09 08:03:30+00:00,victoria,Green Park,276,True,True,train,-11.854,276,True
+2026-12-09 08:05:30+00:00,victoria,Green Park,999,True,False,nearest,-1.815,236,True
+2026-12-09 09:00:30+00:00,northern,Camden Town,132,True,False,train,23.266,132,True
+2026-12-09 10:02:30+00:00,circle,Blackfriars,211,True,True,train,-16.656,211,True
+2026-12-09 02:30:30+00:00,victoria,Green Park,223,False,False,,,,

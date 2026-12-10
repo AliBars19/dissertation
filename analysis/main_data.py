@@ -52,13 +52,13 @@ MARGIN = pandas.Timedelta(minutes=30)
 BUILD_DAYS = [pandas.Timestamp("2026-12-08", tz="UTC")]
 TEST_DAYS = [pandas.Timestamp("2026-12-09", tz="UTC")]
 SQ5_DAYS = [pandas.Timestamp("2026-12-09", tz="UTC")]
-'''
+
 share,unparsed,horizons,stabilities,statuses,unread,timetables = wfs(db_path, sq_path, derived, status_folder, stations_folder,LINES, start, end, MARGIN)
 print("share parsed")
 print(share.to_string())
 print(unparsed)
 print(unread)
-'''
+
 tested, levels, next_trains, interval = correction_results(derived, LINES, BUILD_DAYS, TEST_DAYS)
 h1 = h1_table(tested)
 next_by_line = next_train_table(next_trains, ["line_id"])

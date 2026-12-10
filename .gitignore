@@ -11,3 +11,9 @@ UNI-Docs/
 /data/*.db
 
 *__pycache__
+
+/waylo/signing
+*.p12
+*.p8
+*.mobileprovision
+credentials.json
