@@ -411,11 +411,10 @@ that must pass before I start the next one.
     delays between High Barnet and Finchley Central and Mill Hill East" (1,677 Northern errors, 0.32%
     of its day), which falls back to the line's status and is reported, not fixed.
 
-**Where I am (2026-12-09):** steps 13 to 25 done. Step 26 is one uninterrupted run on the whole of 8 and 9 December, overnight after the next pull.
+**Where I am (2026-12-10):** steps 13 to 26 done. Only the final run (step 27) is left.
 
 | Step | What is left | Needs | When |
 |---|---|---|---|
-| 26 | One uninterrupted run of `main_data.py` on the whole of 8 and 9 December (remove the `'''` lines) | `bash data/pull.sh` after 10 Dec 00:00 | Night of 10 Dec |
 | 27 | Final run on 8 to 22 December | `bash data/pull.sh` after 22 Dec 00:00, stopwatch timings | After 22 Dec |
 | - | 20+ stopwatch timings, including a branching line and the Circle | A day on the Tube | Before 21 Dec |
 | - | Watch `unknown_schedules` on Friday to Monday (Piccadilly has only Tuesday to Thursday schedules) | Daily station fetch (cron, 03:30 UTC) | Each pull |
@@ -461,6 +460,21 @@ that must pass before I start the next one.
     lines took about 20 minutes, steps 24 and 25 about 2.5 minutes. Fourteen days in one go would take
     about 4.5 hours. I keep one script and run the final run overnight (decided 2026-12-09); the
     pulled copy stays `data/main.db` so each pull only sends what changed.
+    **My run (DONE 2026-12-10, whole of 8 and 9 December):** ran end to end with no errors. Every 8
+    December row matched the dry run (for example Bakerloo 61.8 s, Victoria 44.7 s), and the stopwatch
+    matches were identical to the AI's test. With the whole of 9 December as the test day: median
+    absolute error over all lines 58.8 s for TfL, 39.6 s corrected, a gain of 19.2 s (33%); mean 90.6 s
+    and 65.7 s (gain 24.9 s, 27%); gain 18.5 to 19.9 s (95% interval), close to the dry run's 18.7 to
+    20.3 s. Every line improves except the Waterloo & City (19.1 s to 21.2 s on 436 predictions).
+    Share corrected at the most detailed level: 35% (Jubilee) to 97% (Hammersmith & City). Next train
+    (SQ5), timetable / TfL / corrected: TfL beats the timetable on all 11 lines and the correction
+    beats TfL on 10 (the Waterloo & City is 12.5 s against 14.6 s on only 20 moments); for example
+    Circle 118.0 / 48.8 / 30.8, Victoria 42.2 / 27.4 / 21.9. The whole day brought three new unread
+    status texts, all on the Piccadilly on 9 December ("No service between Hatton Cross and Heathrow
+    Terminals and MINOR DELAYS ...", twice, and "No service between Rayners Lane and Uxbridge for the
+    rest of the day ..."): 31,171 Piccadilly errors, 0.43% of its day, which fall back to the line's
+    "Part Suspended" and are reported, not fixed. To check at step 27: how often these texts come back
+    over the 14 days.
 27. **Final run once** on the whole window after 22 December 00:00, plus the stopwatch check on the
     main data (my re-timed trains, D-040).
     **Prepared 2026-12-09:** the stopwatch check for the main data (D-040 update): each day's inferred

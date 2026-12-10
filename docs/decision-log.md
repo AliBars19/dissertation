@@ -212,6 +212,23 @@ Status values: `DECIDED`, `PROPOSED` (awaiting my decision or my consultant), `S
   Swift Package Manager or projects with no Xcode project, which is how xtool builds, so an early
   test build has to confirm this. External testers may need Beta App Review on the first build, and
   builds expire after 90 days.
+- **REVISED 2026-12-10 (after the first build reached TestFlight):** EAS no longer builds the app.
+  A GitHub Actions macOS runner does (`.github/workflows/testflight.yml`, started by hand with "Run
+  workflow"): XcodeGen makes an Xcode project from `waylo/project.yml`, then Apple's tools archive,
+  export and upload it with an App Store Connect API key (App Manager role). EAS is used only to make
+  and store the signing files: `eas credentials` created the Apple Distribution certificate and the
+  App Store provisioning profile for `uk.co.waylo.app` (both valid until 10 December 2027), which I
+  downloaded into `waylo/signing/` (git-ignored) and saved as GitHub secrets. Build 0.1.0 (1) uploaded
+  on the first run (2 min 25 s) and installed from TestFlight on my iPhone 11 on 2026-12-10. `xtool
+  dev` stays the way I install on my own phone while building. **[AI-expanded]** Why: EAS builds
+  need an Expo or Xcode project and this is a Swift package (waylo README, step 3 findings), and EAS
+  counts every build against 15 a month, while macOS runners are free for a public repository.
+  Consequences: the certificate and profile are renewed through `eas credentials` once a year (before
+  10 December 2027) and the secrets replaced; making the certificate revoked an older distribution
+  certificate on the team, so Crumbify's next EAS build will ask for new credentials; Apple warns that
+  from April 2027 uploads need the iOS 27 SDK (Xcode 27), so the workflow must pick Xcode 27 before
+  then. The workflow, `project.yml`, `ExportOptions.plist` and the icon's asset files were written by
+  Claude Code at my request; the icon is a plain placeholder until I have a logo.
 
 ## D-016: Drop Darwin; validate with the stopwatch sample only
 - **Date:** 2026-11-05 · **Status:** DECIDED · **Decided by:** me

@@ -197,7 +197,7 @@ December). Christmas falls inside phase B.
    `n`, the direction heading from the platform text, freshness and the replay date from `ts`, and
    errors from `e`. Still to add later: each line's display name ("Hammersmith & City", not
    `hammersmith-city`) and colour, which go into `map.json` next to the line numbers. Step 2 DONE.
-3. **Tester build route (D-015).** This was due on 29 Nov in the Gantt chart and is not done yet. A
+3. **Tester build route (D-015).** This was due on 29 Nov in the Gantt chart (done 10 Dec). A
    build of this project reaches TestFlight through EAS. D-015 already notes that EAS does not say it
    supports a project with no Xcode project, so this is the first thing to prove.
    *Check:* the build installs from TestFlight on my iPhone. If it cannot be done, I record the
@@ -212,6 +212,14 @@ December). Christmas falls inside phase B.
    distribution certificate and provisioning profile for `uk.co.waylo.app` kept as GitHub secrets
    (to check: macOS runners are free for public repositories). `xtool dev` stays the way I install on
    my own phone. If the first build reaches TestFlight, D-015 is revised.
+   *Progress (2026-12-10):* built the route above, with EAS used only to make the signing files
+   (`eas credentials`; certificate and profile valid until 10 December 2027, kept in the git-ignored
+   `waylo/signing/` and as eight GitHub secrets). The workflow, `waylo/project.yml`,
+   `waylo/ExportOptions.plist` and the icon's asset files were written by Claude Code at my request;
+   the icon is a plain placeholder. The first run built, signed and uploaded build 0.1.0 (1) in
+   2 min 25 s with no errors, and it installed from TestFlight on my iPhone 11 and showed the
+   `fraction` number. D-015 is revised. Before the next build: pick Xcode 27 on the runner (Apple
+   requires the iOS 27 SDK from April 2027) and move `actions/checkout` to v5. Step 3 DONE.
 4. **Swift basics, outside `Sources/`.** Structs, optionals, arrays and dictionaries, `Codable`,
    `async`/`await`, and SwiftUI state (`@State`, `@Observable`).
    *Check:* I can decode one of my contract files from step 2 into structs and print it.
