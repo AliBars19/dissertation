@@ -26,10 +26,14 @@ one.
 ## How it is built
 | Part | Language | What it does | Where it runs | How it is tested |
 |---|---|---|---|---|
-| **The API** | Java (D-039) | Calls TfL with my key and caches; parses the position text into a state and station (D-030); places each train along its line; applies the lookup-table correction; serves logged replays (D-021) | My VPS, as its own service next to the logger, over HTTPS | JUnit on Fedora; `curl` against the running API |
+| **The API** | Java (D-039) | Calls TfL with my key and caches; parses the position text into a state and station (D-030); decides which two stations each train is between, its state and its time to the next station, never letting either go backwards; applies the lookup-table correction; serves logged replays (D-021) | My VPS, as its own service next to the logger, over HTTPS | JUnit on Fedora; `curl` against the running API |
 | **WayloCore** | Swift, Foundation only | Reads the API's payload and works out where each train is along the track (see "How a train is placed on the map"); no SwiftUI or MapKit, so it builds on Linux | A second target in the app's package (`Sources/WayloCore/`, tests in `Tests/WayloCoreTests/`), chosen over a separate package on 2026-11-30 because it is simpler | On Fedora: plain `swift test` fails because it builds the app target, which imports SwiftUI; `swift build --target WayloCoreTests-test-runner` then `swift test --skip-build` builds and runs only the WayloCore tests (checked 2026-12-01, Swift 6.4.2) |
 | **The app** | Swift and SwiftUI | Draws what WayloCore works out: map, stations, trains, sheet, line strip | iPhone 11, installed with xtool | By hand on the phone, against the check for each step |
 | **Static network data** | JSON files | Station positions and the shape of each line, from TfL's route endpoint, bundled in the app because they do not change | Inside the app | Checked once by hand per line |
+
+**Split of the work (decided 2026-12-10):** the API decides *where in the network* a train is (the
+stretch `f` to `t`, its state, `a` and `r`); WayloCore decides *where on the screen* it is (the fraction
+along the stretch, then a point on the track shape). Neither does the other's job.
 
 **The API contract** is the set of JSON shapes the API sends and the app reads. It is written down in
 step 2, before either side is built. prot-01 draws fake data that is already in exactly these shapes,
@@ -65,7 +69,7 @@ mapped to full names in Swift with `CodingKeys`. A key with no value is left out
 **Route 1: trains on a line.** `GET /v1/lines/victoria/trains`
 ```json
 {"ts": "2026-12-08T08:30:42Z", "l": 10,
- "tr": [{"v": "210", "s": "BETWEEN", "f": "WRR", "t": "OXC", "a": 58, "r": 90, "d": "BXN"}]}
+ "tr": [{"v": "210", "s": 1, "f": "WRR", "t": "OXC", "a": 58, "r": 90, "d": "BXN"}]}
 ```
 `tr` trains; `v` vehicle, as text; `s` state as a number, the analysis ranking (D-030, D-031): 1
 BETWEEN, 2 ARRIVING, 3 AT, 4 DEPARTED; `f` the station it
@@ -133,6 +137,35 @@ time between the two. The app then works out the position itself, every frame:
 5. **Catching up (idea, 2026-11-30, for later):** when fresh data shows a train is further along than
    it is drawn (for example after waiting at 0 because it was slower than usual), it is not snapped to
    the new spot: it moves faster than usual until it reaches it, then carries on at the normal rate.
+
+**Rules for movement and refreshing (decided 2026-12-10).** The problem they solve: a train held at a
+red signal in a tunnel stays "Between X and Y" while TfL's time to the next station stops falling or
+goes up, so the fraction from the times goes down and the train would slide backwards.
+- **R1, server: forward only between stations.** The stretch and state of a train never go backwards
+  (the majority vote, D-031). The API also keeps the newest `ts` it has seen for each line and ignores
+  any TfL reply older than that: in the main data about 34% of TfL's responses were older than one
+  already seen (the "older" share, 0.33 to 0.34 on every line), and passing them on would move a third
+  of refreshes backwards. The app also ignores a reply older than the last one it drew.
+- **R2, app: forward only within a stretch.** For each train (`v` on line `l`), the drawn fraction is
+  the larger of the last drawn one and the new one from the times; it resets only when `f` and `t`
+  change. A held train therefore stops, as it really does. It can be drawn ahead of where it is while
+  held, but never past the end of its state's third (a BETWEEN train stays below 2/3 until TfL says
+  ARRIVING), so the error is at most a third of the stretch, and the train is marked as estimated.
+- **R3, app: catching up.** When the fraction from the times is well ahead of the drawn one, the
+  train moves at up to twice its normal rate until it reaches it (point 5 above), instead of jumping.
+- **R4, app: refresh every 10 s, only while a sheet or line is open.** TfL's content changes on about
+  1 in 3 of 10-second polls (the "new" share, 0.33 to 0.34), so new data appears about every 30 s;
+  with the app asking every 10 s and the API caching for 10 s, it reaches the phone on average about
+  10 s after TfL publishes it (about 30 s if both were 30 s). About 2 KB gzipped per request, 6 a
+  minute: about 0.7 MB an hour with a sheet open.
+- **R5, server: one TfL call per line per 10 s, shared by every phone.** The API keeps one cached
+  copy per line; every phone asking within 10 s gets that copy, and station sheets are served from
+  the same copy (TfL's line arrivals hold every station's predictions). The worst case is 11 lines x 6
+  calls a minute = 66 a minute, about 13% of TfL's limit of 500 a minute, whatever the number of
+  phones.
+- **R6, no change: times.** The arrival is `ts + a` (contract v1), compared with the phone's clock,
+  which iOS keeps synced to well under a second; this also allows for how old the data was when it
+  arrived.
 
 The usual run times come from my own inferred arrivals (on the development data, southbound medians
 from 90 s, Warren Street to Oxford Circus, to 223 s, Seven Sisters to Finsbury Park). Each depends on
@@ -223,9 +256,36 @@ December). Christmas falls inside phase B.
 4. **Swift basics, outside `Sources/`.** Structs, optionals, arrays and dictionaries, `Codable`,
    `async`/`await`, and SwiftUI state (`@State`, `@Observable`).
    *Check:* I can decode one of my contract files from step 2 into structs and print it.
+   *Time box (decided 2026-12-10):* about 3 to 4 hours; stop when the decode works, because step 7
+   uses the same skills on TfL's route data. Swift 6 is strict about concurrency, so `async`/`await`
+   and `@Observable` give errors that Swift 5 tutorials do not mention.
+   *Progress (2026-12-10):* `practice/main.swift` decodes `example-payloads/line-trains.json` into
+   `LineTrains` and `Train` structs (short keys mapped with `CodingKeys`, the four keys the contract
+   may leave out as optionals, the state as an `Int` enum, `ts` as a `Date`), prints each train's
+   fraction with WayloCore's own `fraction`, and counts trains per state in a `[TrainState: Int]`
+   dictionary (2 BETWEEN, 1 ARRIVING, 2 AT, 1 DEPARTED, as in the file). Two things learnt: a loose
+   script cannot `import WayloCore`, because only targets inside the package can find the module, so
+   the script is compiled together with `Placement.swift` (`swiftc -swift-version 6
+   Sources/WayloCore/Placement.swift practice/main.swift -o /tmp/decode`, which needs the file to be
+   called `main.swift`); and `swift file.swift` runs in Swift 5 mode unless given `-swift-version 6`.
+   `async`/`await` and SwiftUI state are left for steps 10, 20 and 21, where they are first needed.
+   Step 4 DONE.
+   *Swift concepts still to learn (2026-12-10), each before the step that first needs it:* protocols
+   (`View`, `Identifiable`, `Hashable`), structs against classes and closures (step 5); SwiftUI state,
+   `@State`, `@Binding`, `@Observable` (steps 9 and 10); `guard let` (step 7); `public` access and a
+   `public init` when the structs move into WayloCore, and extensions (step 12); `do`/`try`/`catch`
+   (steps 20 and 23); `async`/`await`, `Task` and `@MainActor` under Swift 6 (steps 20 and 21); enums
+   with associated values and `switch` (step 23).
+   *Note for step 12:* the practice structs use my own names for three keys; the WayloCore structs
+   must use the full names in `map.json` (`ts` is `tflTimestamp`, `r` is `runSeconds`, `k` is
+   `likelySecondsToArrival`), because WayloCore's test compares its table with that file.
 
 ### B. prot-01: map and sheet with fake data (7 Dec 2026 to 10 Jan 2027)
 The Victoria line first, as in the pilot, then the other lines.
+**Priority (decided 2026-12-10):** the stopwatch day (before 21 December), the final analysis run
+(after 22 December) and Christmas all fall in this phase: 32 hours from 10 December to 10 January is
+about 7.2 hours a week. Step 12 (trains on the map) is the must-have; step 14 (all lines) may slip
+into the first week of phase C.
 
 5. **Map on screen.** A `Map` centred on London.
    *Check:* on the phone, I can pan and zoom.
@@ -252,7 +312,9 @@ The Victoria line first, as in the pilot, then the other lines.
     *Check:* fake trains in all four states sit in the right places.
 12. **Trains on the map.** The same fake line file drawn on the map, each train placed on the track
     shape between its stations, marked as estimated.
-    *Check:* each fake train sits on the line between the right two stations.
+    *Check:* each fake train sits on the line between the right two stations, and rules R2 and R3
+   hold: a fake train whose time to the next station goes up stops instead of moving back (WayloCore
+   tests on Fedora).
 13. **First-launch warning and attribution.** Wireframe A ("Research prototype. Times may be
     wrong..."), shown once and remembered; "Powered by TfL Open Data" always visible (R-05).
     *Check:* the warning shows on first launch only; attribution is on the map.
@@ -261,6 +323,10 @@ The Victoria line first, as in the pilot, then the other lines.
     route; how the strip draws a branch is decided here.
     *Check:* every line draws on the map in the right place; one branching line works on the strip.
 15. **prot-01 done.** Tagged `prot-01`, with a short screen recording for the demo video.
+    **External tester early (decided 2026-12-10):** `prot-01` also goes to one friend as an external
+    TestFlight tester, so Apple's first Beta App Review happens in January and not the week before the
+    survey.
+    *Check:* the friend's iPhone installs `prot-01` from TestFlight.
 
 ### C. prot-02: the API and live data (11 Jan to 7 Feb 2027)
 16. **API skeleton.** A Java service on the VPS, separate from the logger (D-039), behind my domain
@@ -273,17 +339,20 @@ The Victoria line first, as in the pilot, then the other lines.
     state and station as the Python pipeline.
 18. **Live station arrivals route.** Calls TfL with my key on the server, caches for a few seconds,
     returns the contract shape.
-    *Check:* matches TfL's own response for the same moment; my key appears nowhere in the response.
+    *Check:* matches TfL's own response for the same moment; my key appears nowhere in the response;
+   two requests within 10 s cause one TfL call (R5, API log); a TfL reply older than the cached one is
+   ignored (R1).
 19. **Live line route.** The trains on a line, one position per train by majority vote (D-031), in
     the contract shape.
-    *Check:* trains never jump backwards along the line between refreshes (the same idea as D-031).
+    *Check:* trains never jump backwards along the line between refreshes (R1, D-031), shown by JUnit
+   tests on saved TfL responses, including ones that arrive out of order.
 20. **The app on live data.** The fake files replaced by calls to the API with `URLSession` and
     `async`/`await`. Nothing else in the app changes, because the shapes are the same.
     *Check:* the sheet matches the platform countdown at a real station (a quick check while out
     timing trains is enough).
 21. **Refreshing.** While the sheet is open the data refreshes on a timer; it stops when the sheet
     closes or the app goes to the background.
-    *Check:* no requests reach the API while the sheet is closed (API log).
+    *Check:* one request every 10 s while open (R4) and none while the sheet is closed (API log).
 22. **Replay route (D-021).** The logged response closest to the same time and day of the week, read
     from the logger's database read-only, in the line shape plus the recorded date; the map shows
     those trains faded before any tap.
@@ -303,6 +372,9 @@ The Victoria line first, as in the pilot, then the other lines.
     prototype warning, attribution, and that location never leaves the phone (D-006).
     *Check:* everything a survey participant needs to know is reachable in two taps.
 28. **0.5.0 on TestFlight.** Built by the route proven in step 3, with Beta App Review allowed for.
+    Before it (added 2026-12-10): the real app icon in place of the placeholder; Xcode 27 picked on the
+    runner (Apple requires the iOS 27 SDK from April 2027) and `actions/checkout` moved to v5; a "What
+    to test" note for testers.
     *Check:* installs on a second person's iPhone before 1 March.
 
 ### E. While the survey runs (1 to 14 Mar 2027)
@@ -317,8 +389,9 @@ The Victoria line first, as in the pilot, then the other lines.
 
 ## Unit tests (alongside every phase)
 The logic lives in the API, so most tests are JUnit tests run on Fedora: the position text parser
-(step 17), the majority vote and train placement (step 19), picking the replay (step 22) and the
-correction (step 25), with saved real TfL responses as fixtures. On the app side, each step's check is
+(step 17), the majority vote and the forward-only rules R1 and R5 (steps 18 and 19), picking the replay (step 22) and the
+correction (step 25), with saved real TfL responses as fixtures. On the app side, WayloCore's placement
+(the fraction, R2 and R3, and the point on the track) is tested on Fedora; each screen's check is
 done by hand on the phone and recorded. Results go in the report's testing section.
 
 ## Open decisions

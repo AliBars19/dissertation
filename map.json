@@ -10,7 +10,7 @@
         "v": "vehicle",
         "s": "state",
         "f": "fromStation",
-        "t": "toStation"yes tu,
+        "t": "toStation",
         "a": "secondsToArrival",
         "r": "runSeconds",
         "d": "destination",
