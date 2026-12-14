@@ -42,7 +42,7 @@ derived = "/home/alibars/Downloads/UNI/Year 3/dissertation/data/derived"
 status_folder = "/home/alibars/Downloads/UNI/Year 3/dissertation/data/status"
 stations_folder = "/home/alibars/Downloads/UNI/Year 3/dissertation/data/timetables/stations"
 
-stopwatch_csv = "/home/alibars/Downloads/UNI/Year 3/dissertation/data/stopwatch.csv"
+stopwatch_csv = "/home/alibars/Downloads/UNI/Year 3/dissertation/data/stopwatch-main-test.csv"
 
 out = Path(__file__).parent / "output" / "main"
 out.mkdir(parents=True, exist_ok=True)
