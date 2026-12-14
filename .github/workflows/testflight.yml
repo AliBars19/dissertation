@@ -5,14 +5,20 @@ on:
   workflow_dispatch:
 jobs:
   build:
-    runs-on: macos-latest
+    # GitHub's Xcode 27 image (default Xcode 27.1, iOS 27.1 SDK, the same SDK xtool uses locally);
+    # macos-latest only has Xcode 26, and Apple requires the iOS 27 SDK for uploads from April 2027
+    runs-on: xcode-27
     defaults:
       run:
         working-directory: waylo
     env:
       APPLE_TEAM_ID: ${{ secrets.ASC_TEAM_ID }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
+      - name: Show the Xcode and SDK in use
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
 
       - name: Install the certificate and profile
         env:
