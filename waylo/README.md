@@ -276,6 +276,14 @@ December). Christmas falls inside phase B.
    `public init` when the structs move into WayloCore, and extensions (step 12); `do`/`try`/`catch`
    (steps 20 and 23); `async`/`await`, `Task` and `@MainActor` under Swift 6 (steps 20 and 21); enums
    with associated values and `switch` (step 23).
+   *Progress (2026-12-14):* protocols (`practice/protocols.swift`) and structs against classes
+   (`practice/values.swift`) learnt. **How the screens use closures (decided 2026-12-14):** all real
+   logic goes in named functions (testable, and in WayloCore where it is not about the screen);
+   closures are only one-line glue that SwiftUI needs, calling those functions, for example
+   `Button("Close") { closeSheet() }` or `ForEach(stations) { station in ... .onTapGesture {
+   select(station) } }`. SwiftUI's own content blocks (`VStack { }`, `Map { }`) are closures by syntax
+   and are written as they are. No `$0`, `reduce` or functions of my own that take closures unless a
+   step needs them.
    *Note for step 12:* the practice structs use my own names for three keys; the WayloCore structs
    must use the full names in `map.json` (`ts` is `tflTimestamp`, `r` is `runSeconds`, `k` is
    `likelySecondsToArrival`), because WayloCore's test compares its table with that file.
