@@ -227,7 +227,7 @@ Status values: `DECIDED`, `PROPOSED` (awaiting my decision or my consultant), `S
   10 December 2027) and the secrets replaced; making the certificate revoked an older distribution
   certificate on the team, so Crumbify's next EAS build will ask for new credentials; Apple warns that
   from April 2027 uploads need the iOS 27 SDK (Xcode 27), so the workflow must pick Xcode 27 before
-  then. The workflow, `project.yml`, `ExportOptions.plist` and the icon's asset files were written by
+  then (done 2026-12-14: the workflow runs on GitHub's `xcode-27` runner, iOS 27.1 SDK). The workflow, `project.yml`, `ExportOptions.plist` and the icon's asset files were written by
   Claude Code at my request; the icon is a plain placeholder until I have a logo.
 
 ## D-016: Drop Darwin; validate with the stopwatch sample only

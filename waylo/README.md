@@ -253,6 +253,10 @@ December). Christmas falls inside phase B.
    2 min 25 s with no errors, and it installed from TestFlight on my iPhone 11 and showed the
    `fraction` number. D-015 is revised. Before the next build: pick Xcode 27 on the runner (Apple
    requires the iOS 27 SDK from April 2027) and move `actions/checkout` to v5. Step 3 DONE.
+   *Update (2026-12-14):* both done. The workflow now runs on GitHub's separate `xcode-27` runner
+   (`macos-latest` only has Xcode 26), with Xcode 27.1 and the iOS 27.1 SDK, the same SDK xtool uses on
+   my laptop, so local and TestFlight builds match; a first step prints the versions. Build 0.1.0 (3)
+   uploaded with no errors and no SDK warning. The edit was made by Claude Code at my request.
 4. **Swift basics, outside `Sources/`.** Structs, optionals, arrays and dictionaries, `Codable`,
    `async`/`await`, and SwiftUI state (`@State`, `@Observable`).
    *Check:* I can decode one of my contract files from step 2 into structs and print it.
@@ -384,9 +388,8 @@ into the first week of phase C.
     prototype warning, attribution, and that location never leaves the phone (D-006).
     *Check:* everything a survey participant needs to know is reachable in two taps.
 28. **0.5.0 on TestFlight.** Built by the route proven in step 3, with Beta App Review allowed for.
-    Before it (added 2026-12-10): the real app icon in place of the placeholder; Xcode 27 picked on the
-    runner (Apple requires the iOS 27 SDK from April 2027) and `actions/checkout` moved to v5; a "What
-    to test" note for testers.
+    Before it (added 2026-12-10): the real app icon in place of the placeholder; a "What to test" note
+    for testers. (Xcode 27 on the runner and `actions/checkout` v5 were done on 2026-12-14, step 3.)
     *Check:* installs on a second person's iPhone before 1 March.
 
 ### E. While the survey runs (1 to 14 Mar 2027)
