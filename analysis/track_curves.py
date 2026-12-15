@@ -45,7 +45,7 @@ def join_track(pieces):
 
 
 def read_tfl(line):
-    stations, stretches = {}, []
+    stations, tunnels = {}, []
     for direction in ("inbound", "outbound"):
         data = json.loads((ROOT / f"data/sequences/{line}_{direction}.json").read_text())
         found = {s["id"]: s for seq in data["stopPointSequences"] for s in seq["stopPoint"]}
@@ -54,8 +54,8 @@ def read_tfl(line):
             for i in route["naptanIds"]:
                 name = found[i]["name"].replace(" Underground Station", "")
                 stations.setdefault(i[-3:], (name, found[i]["lat"], found[i]["lon"]))
-            stretches += [s for s in zip(codes, codes[1:]) if s not in stretches]
-    return stations, stretches
+            tunnels += [s for s in zip(codes, codes[1:]) if s not in tunnels]
+    return stations, tunnels
 
 
 def cut_route(route, stations, curves, platforms):
@@ -82,13 +82,13 @@ def main():
                          "Licence: opendatacommons.org/licenses/odbl. Stations: TfL.",
                "osmDate": osm["osm3s"]["timestamp_osm_base"], "lines": []}
     for number, line in sorted((int(n), name) for n, name in numbers.items()):
-        stations, stretches = read_tfl(line)
+        stations, tunnels = read_tfl(line)
         curves, platforms = {}, {}
         for route in osm["elements"]:
             if route["tags"].get("ref") == OSM_NAMES.get(line, line.capitalize()):
                 cut_route(route, stations, curves, platforms)
         rows, borrowed, skipped = [], [], []
-        for f, t in stretches:
+        for f, t in tunnels:
             if (f, t) not in curves and (t, f) in curves:    # use the other direction's track, backwards
                 borrowed.append(f"{f}>{t}")
                 curves[(f, t)] = curves[(t, f)][::-1]
@@ -103,8 +103,8 @@ def main():
             dots.append({"code": code, "name": name,
                          "lat": round(sum(s[0] for s in spots) / len(spots), 5),
                          "lon": round(sum(s[1] for s in spots) / len(spots), 5)})
-        network["lines"].append({"l": number, "id": line, "stations": dots, "stretches": rows})
-        print(f"{line:17} {len(dots):3} stations {len(rows):4} stretches "
+        network["lines"].append({"l": number, "id": line, "stations": dots, "tunnels": rows})
+        print(f"{line:17} {len(dots):3} stations {len(rows):4} tunnels "
               f"{sum(len(r['points']) for r in rows):5} points  borrowed {borrowed} skipped {skipped}")
     out = ROOT / "waylo/Resources/network.json"
     out.parent.mkdir(exist_ok=True)
