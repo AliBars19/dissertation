@@ -180,6 +180,8 @@ to move slower when zoomed out with no extra work, because each screen point cov
 **To check at step 7:** how detailed TfL's `lineStrings` are. If they are only straight lines from
 station to station, trains will cut corners on curves; a more detailed track shape would then be a
 later improvement (for example OpenStreetMap, which needs its own attribution).
+**REVISED 2026-12-15:** they are only straight lines, so the app uses OpenStreetMap's track from the
+start (D-060).
 
 ## Timeline
 From my PDD Gantt chart (Appendix B), with the hours I planned. The pilot and the main collection
@@ -321,8 +323,15 @@ into the first week of phase C.
    points are longitude first, as expected, and the field is text holding JSON, so it needs decoding
    twice. On all 11 lines, in both directions, every point is a station position: TfL's shape is
    straight lines from station to station, with no curves.
+   **REVISED 2026-12-15 (D-060):** the track comes from OpenStreetMap instead, so trains follow the
+   real tunnels. `analysis/track_curves.py` cuts it into one curve per stretch and direction and saves
+   all 11 lines, with their stations, in one file, `waylo/Resources/network.json`. `l`, `f` and `t`
+   mean the same as in `map.json`; everything else has its full name (`code`, `name`, `points`),
+   because `n` and `p` already mean note and platform there. Points are latitude first. The check
+   stays the same (Victoria: 16 stations, Walthamstow Central first).
 8. **The line on the map.** `MapPolyline` through the track shape.
-   *Check:* one line from Walthamstow to Brixton, on the real route, not in the sea.
+   *Check:* one line from Walthamstow to Brixton, on the real route, not in the sea; "© OpenStreetMap"
+   shows in a corner of the map and opens openstreetmap.org/copyright (L-25).
 9. **Stations.** A dot at each station with `Annotation`, and tapping one selects it.
    *Check:* 16 dots; tapping each one selects the right station.
 10. **The pull-up sheet.** It opens when a station is selected and shows a fake station-arrivals

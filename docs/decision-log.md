@@ -1148,3 +1148,23 @@ Status values: `DECIDED`, `PROPOSED` (awaiting my decision or my consultant), `S
   space falls below the database plus 5 GB, around 15 December. With the logger stopped nothing
   writes to the database, so a plain copy is safe and needs no space on the VPS.
 - **Effect on the research question:** none.
+
+## D-060: The track on the map comes from OpenStreetMap, with real curves
+- **Date:** 2026-12-15 · **Status:** DECIDED · **Decided by:** me
+- **Decision:** The app draws each line, and places each train, on OpenStreetMap's track. Stations,
+  their order and the list of stretches still come from TfL. A script cuts the track into one curve
+  per stretch and direction, and the result is bundled in the app as one file for all 11 lines.
+- **Alternatives considered:** TfL's own line shapes now, with real curves added after step 14 (Claude
+  Code's suggestion, as less work before prot-01).
+- **Reasoning:** The app shows trains moving through the tunnels, so the tunnels should be in the right
+  place. **[AI-expanded]** Measured by the AI before my code ran: TfL's shapes are straight lines from
+  station to station on all 11 lines, so trains would cut corners. OpenStreetMap has every line in both
+  directions. Of the 754 stretches TfL lists (each direction counted), 750 have their own curve and 2
+  (Central, Oxford Circus to Marble Arch) use the other direction's. The last 2 are the Metropolitan
+  line through Willesden Green, which TfL lists on one route in one direction only; they are left out,
+  and the direct Wembley Park to Finchley Road curve is there. Dropping points that move a curve by
+  less than 2 m leaves about 8,200 points, about 212 KB.
+- **Limits:** volunteers drew the tunnels, so their exact position is not guaranteed. Each station dot
+  is the average of its stopping points on the track, so it can differ from TfL's station position.
+- **Effect on the research question:** none; the track is only used for drawing.
+- **Licence:** ODbL, L-25 in `docs/licences.md`.

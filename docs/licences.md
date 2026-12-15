@@ -31,6 +31,7 @@ Status values: `UNVERIFIED` (not yet read at source), `VERIFIED` (read at source
 | L-22 | Python 3 | Analysis pipeline (D-028) | Python Software Foundation License | https://docs.python.org/3/license.html | VERIFIED | 19/11/2026 | Interpreter only; nothing of it is redistributed. Version used: 3.14.10. | Method |
 | L-23 | pandas | Analysis pipeline: reading `logger.db`, following trains | BSD 3-Clause | https://github.com/pandas-dev/pandas/blob/main/LICENSE | VERIFIED | 19/11/2026 | Credit it; keep its licence notice if redistributed. Version used: 3.1.1 (pinned in `analysis/requirements.txt`). | Method, Appendix B |
 | L-24 | matplotlib | Analysis pipeline: charts for the report | matplotlib licence (PSF-based, BSD-compatible) | https://matplotlib.org/stable/project/license.html | VERIFIED | 19/11/2026 | Credit it. Figures I make with it are my own work. Version used: 3.11.2 (pinned in `analysis/requirements.txt`). | Method, Appendix B |
+| L-25 | OpenStreetMap track data (through the Overpass API) | The shape of each Tube line in the app (D-060) | Open Database License (ODbL) | https://www.openstreetmap.org/copyright and https://osmfoundation.org/wiki/Licence/Attribution_Guidelines | VERIFIED | 15/12/2026 | Credit "© OpenStreetMap" on the map, linked to openstreetmap.org/copyright, visible without opening a menu. I treat `waylo/Resources/network.json` as adapted data, so it is shared under the ODbL and says so inside the file. | Method, Appendix B |
 
 ## Rules for this register
 1. Add a row before using anything, not after.
