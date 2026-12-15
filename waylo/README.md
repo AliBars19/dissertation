@@ -308,12 +308,19 @@ into the first week of phase C.
 6. **Muted map style.** `.mapStyle(...)` with Apple's points of interest and transit lines hidden or
    faint.
    *Check:* no shops or Apple transit lines competing with mine.
+   *Progress (2026-12-15):* `.mapStyle(.standard(...))` with a flat, muted map, no points of interest
+   and no traffic. Installed with `xtool dev` and checked on my iPhone. `xtool` now logs in with my App
+   Store Connect API key (the paid team): the free team's profile had expired after 7 days. Step 6 DONE.
 7. **Static network data.** TfL's route endpoint (`/Line/{line}/Route/Sequence/{direction}`) saved
    once as JSON into the app's resources: stations in order with lat/lon, and `lineStrings` (the shape
    of the track). It is public data, so no API key goes into the app.
    *Check:* the app reads the Victoria line as 16 stations, Walthamstow Central first. **The order of
    each coordinate is checked by hand**: `lineStrings` points are probably longitude first, while
    MapKit wants latitude first.
+   *Findings (2026-12-15, checked by Claude Code on the files in `data/sequences/`):* `lineStrings`
+   points are longitude first, as expected, and the field is text holding JSON, so it needs decoding
+   twice. On all 11 lines, in both directions, every point is a station position: TfL's shape is
+   straight lines from station to station, with no curves.
 8. **The line on the map.** `MapPolyline` through the track shape.
    *Check:* one line from Walthamstow to Brixton, on the real route, not in the sea.
 9. **Stations.** A dot at each station with `Annotation`, and tapping one selects it.
