@@ -13,5 +13,6 @@ struct ContentView: View {
 
     var body: some View{
         Map(initialPosition: .region(startRegion))
+            .mapStyle(.standard(elevation: .flat, emphasis: .muted , pointsOfInterest: .excludingAll, showsTraffic: false))
     }
 }

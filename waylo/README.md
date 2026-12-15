@@ -304,7 +304,7 @@ into the first week of phase C.
    *Progress (2026-12-14):* `ContentView` shows `Map(initialPosition: .region(...))` on a 30 km square
    around Charing Cross (51.5073, -0.1276), built with an `init()` because `startRegion` is made from
    `london`; `import WayloCore` and the `fraction` text removed until step 12. Builds with `xtool dev`.
-   Still to do: the pan-and-zoom check on the phone.
+   Checked on my iPhone 11 (2026-12-14, TestFlight build): opens on London, pans and zooms. Step 5 DONE.
 6. **Muted map style.** `.mapStyle(...)` with Apple's points of interest and transit lines hidden or
    faint.
    *Check:* no shops or Apple transit lines competing with mine.
