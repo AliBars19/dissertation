@@ -329,6 +329,12 @@ into the first week of phase C.
    mean the same as in `map.json`; everything else has its full name (`code`, `name`, `points`),
    because `n` and `p` already mean note and platform there. Points are latitude first. The check
    stays the same (Victoria: 16 stations, Walthamstow Central first).
+   *Progress (2026-12-18):* `TubeNetwork.swift` decodes the file (4 new WayloCore tests, 11 in total),
+   `xtool.yml` copies it into the app, and `loadTubeNetwork()` returns `nil` if it is missing or broken,
+   so the screen can show an error instead of an empty map. Checked on my iPhone: "16 stations",
+   Walthamstow Central first. The map also has limits now (`MapCameraBounds`): the centre stays inside
+   the box around the network, and the zoom stops at both ends. `project.yml` still needs the file
+   before the next TestFlight build. Step 7 DONE.
 8. **The line on the map.** `MapPolyline` through the track shape.
    *Check:* one line from Walthamstow to Brixton, on the real route, not in the sea; "© OpenStreetMap"
    shows in a corner of the map and opens openstreetmap.org/copyright (L-25).
