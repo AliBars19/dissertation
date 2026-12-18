@@ -44,11 +44,12 @@ struct ContentView: View {
     }
 
     var body: some View{
-        Map(initialPosition: .region(startRegion), bounds: tubeBounds){
+        Map(initialPosition: .region(startRegion), bounds: tubeBounds, interactionModes: [.pan, .zoom]){
             ForEach(victoriaTracks.indices, id: \.self ){ 
                 i in MapPolyline(coordinates: victoriaTracks[i]).stroke(.blue, lineWidth: 4)    
             }
         }
+            .mapControlVisibility(.hidden)
             .mapStyle(.standard(elevation: .flat, emphasis: .muted , pointsOfInterest: .excludingAll, showsTraffic: false))
     }
 }
