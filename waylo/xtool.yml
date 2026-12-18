@@ -1,3 +1,5 @@
 version: 1
 bundleID: uk.co.waylo.app
 infoPath: Info.plist
+resources: 
+  - Resources/network.json
