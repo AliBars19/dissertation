@@ -4,6 +4,7 @@ import WayloCore
 
 struct DrawnLine: Identifiable {
     let id: Int
+    let colour: Color
     let tracks: [[CLLocationCoordinate2D]]
 }
 
@@ -50,7 +51,7 @@ struct ContentView: View {
         Map(initialPosition: .region(startRegion), bounds: tubeBounds, interactionModes: [.pan, .zoom]){
             ForEach(drawnLines){ line in
                 ForEach(line.tracks.indices, id: \.self){ i in
-                    MapPolyline(coordinates: line.tracks[i]).stroke(.blue, lineWidth: 4)    
+                    MapPolyline(coordinates: line.tracks[i]).stroke(line.colour, lineWidth: 4)    
                 }
             }
         }
@@ -83,7 +84,7 @@ private func convertNetwork(_ network: TubeNetwork) -> [DrawnLine] {
     var lines: [DrawnLine] = []
 
     for line: TubeLine in network.lines {
-        lines.append(DrawnLine(id: line.line, tracks: convertLine(line)))
+        lines.append(DrawnLine(id: line.line, colour: lineColour(line.line), tracks: convertLine(line)))
     }
 
     return lines
