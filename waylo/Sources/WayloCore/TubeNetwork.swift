@@ -48,7 +48,7 @@ public func resolveTubeNetwork(_ data: Data) throws -> TubeNetwork {
     return network
 }
 
-public func findTubeLine(_ number: Int, _ tubenetwork: TubeNetwork)-> TubeLine? {
+public func findTubeLine(_ number: Int, _ tubenetwork: TubeNetwork)-> TubeLine? {//number in this case is what line it is 1 through to 11
     for line: TubeLine in tubenetwork.lines{
         if line.line == number{
             return line
