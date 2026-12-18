@@ -2,6 +2,10 @@ import SwiftUI
 import MapKit
 import WayloCore
 
+struct DrawnLine: Identifiable {
+    let id: Int
+    let tracks: [[CLLocationCoordinate2D]]
+}
 
 struct ContentView: View {
 
@@ -20,7 +24,7 @@ struct ContentView: View {
 
     private let network: TubeNetwork? = loadTubeNetwork()
 
-    private let victoriaTracks: [[CLLocationCoordinate2D]]
+    private let drawnLines: [DrawnLine]
 
     init(){
         startRegion = MKCoordinateRegion(center: londonCenter, latitudinalMeters: startDistance, longitudinalMeters: startDistance)//spawn point is gna be 30km high and 30km wide basicaly showing the entire tube network
@@ -31,22 +35,23 @@ struct ContentView: View {
             ),
         minimumDistance: minZoom,
         maximumDistance: maxZoom
-        
         )
 
-        if let network: TubeNetwork, let victoria: TubeLine = findTubeLine(10, network){
-            victoriaTracks = convertLine(victoria)
+        if let network: TubeNetwork{
+            drawnLines = convertNetwork(network)
         }
         else{
-            print("victorialline NOT init")
-            victoriaTracks = []
+            print("ALL LINES NOT init")
+            drawnLines = []
         }
     }
 
     var body: some View{
         Map(initialPosition: .region(startRegion), bounds: tubeBounds, interactionModes: [.pan, .zoom]){
-            ForEach(victoriaTracks.indices, id: \.self ){ 
-                i in MapPolyline(coordinates: victoriaTracks[i]).stroke(.blue, lineWidth: 4)    
+            ForEach(drawnLines){ line in
+                ForEach(line.tracks.indices, id: \.self){ i in
+                    MapPolyline(coordinates: line.tracks[i]).stroke(.blue, lineWidth: 4)    
+                }
             }
         }
             .mapControlVisibility(.hidden)
@@ -72,4 +77,14 @@ private func convertLine(_ line: TubeLine) -> [[CLLocationCoordinate2D]] {//conv
     }
 
     return tunnels
+}
+
+private func convertNetwork(_ network: TubeNetwork) -> [DrawnLine] {
+    var lines: [DrawnLine] = []
+
+    for line: TubeLine in network.lines {
+        lines.append(DrawnLine(id: line.line, tracks: convertLine(line)))
+    }
+
+    return lines
 }
