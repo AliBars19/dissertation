@@ -20,6 +20,8 @@ struct ContentView: View {
 
     private let network: TubeNetwork? = loadTubeNetwork()
 
+    private let victoriaTracks: [[CLLocationCoordinate2D]]
+
     init(){
         startRegion = MKCoordinateRegion(center: londonCenter, latitudinalMeters: startDistance, longitudinalMeters: startDistance)//spawn point is gna be 30km high and 30km wide basicaly showing the entire tube network
         tubeBounds = MapCameraBounds(
@@ -31,23 +33,42 @@ struct ContentView: View {
         maximumDistance: maxZoom
         
         )
+
+        if let network: TubeNetwork, let victoria: TubeLine = findTubeLine(10, network){
+            victoriaTracks = convertLine(victoria)
+        }
+        else{
+            print("victorialline NOT init")
+            victoriaTracks = []
+        }
     }
 
     var body: some View{
-        Map(initialPosition: .region(startRegion), bounds: tubeBounds)
-            .mapStyle(.standard(elevation: .flat, emphasis: .muted , pointsOfInterest: .excludingAll, showsTraffic: false))
-            
-            .overlay(alignment: .center){
-                if let network, let victoria: TubeLine = findTubeLine(10, network){
-                    VStack {
-                        Text("\(victoria.stations.count) stations on the victoria line")
-                        Text("\(victoria.stations[0].name) is the first station on the victoria line")    
-                    }
-
-                }
-                else{
-                    Text("error")
-                }
+        Map(initialPosition: .region(startRegion), bounds: tubeBounds){
+            ForEach(victoriaTracks.indices, id: \.self ){ 
+                i in MapPolyline(coordinates: victoriaTracks[i]).stroke(.blue, lineWidth: 4)    
             }
+        }
+            .mapStyle(.standard(elevation: .flat, emphasis: .muted , pointsOfInterest: .excludingAll, showsTraffic: false))
     }
+}
+
+private func convertTrackPoints(_ tunnel: Tunnels) -> [CLLocationCoordinate2D] {//in networks.json our data points are stored as {valA,valB} but obvs swift wants it as CLLocationCoord2d so this is that converting process. coordinate0 is the lat and coordinate1 is the lon
+    var coords: [CLLocationCoordinate2D] = []
+
+    for coordinate: [Double] in tunnel.points {
+        coords.append(CLLocationCoordinate2D(latitude: coordinate[0], longitude: coordinate[1]))
+    }
+
+    return coords
+}
+
+private func convertLine(_ line: TubeLine) -> [[CLLocationCoordinate2D]] {//converts a single set of track points into a list of lists for track pooints of the ENTIRE line. about to draw it :)
+    var tunnels: [[CLLocationCoordinate2D]] = []
+
+    for tunnel: Tunnels in line.tunnels {
+        tunnels.append(convertTrackPoints(tunnel))
+    }
+
+    return tunnels
 }
