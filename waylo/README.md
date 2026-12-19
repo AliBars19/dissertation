@@ -338,6 +338,12 @@ into the first week of phase C.
 8. **The line on the map.** `MapPolyline` through the track shape.
    *Check:* one line from Walthamstow to Brixton, on the real route, not in the sea; "© OpenStreetMap"
    shows in a corner of the map and opens openstreetmap.org/copyright (L-25).
+   *Progress (2026-12-19):* all 11 lines are drawn, not only the Victoria, in TfL's colours. The track
+   points are converted once, when the screen is created, so moving the map does not repeat the work;
+   it is smooth on my iPhone. The colours are in `PaintLines.swift`, not in `map.json` as step 2
+   planned, because only the app uses them. The "© OpenStreetMap" link is in the bottom left, just
+   above Apple's "Legal" link, and a message shows if there are no lines to draw. Lines that share track
+   still cover each other, which is fixed in step 14 (D-061). Step 8 DONE.
 9. **Stations.** A dot at each station with `Annotation`, and tapping one selects it.
    *Check:* 16 dots; tapping each one selects the right station.
 10. **The pull-up sheet.** It opens when a station is selected and shows a fake station-arrivals
@@ -360,6 +366,13 @@ into the first week of phase C.
     branches (Northern, District, Central, Metropolitan) and the Circle line have more than one
     route; how the strip draws a branch is decided here.
     *Check:* every line draws on the map in the right place; one branching line works on the strip.
+    **Added 2026-12-19 (D-061):** lines that share track are drawn side by side. A Python script makes
+    the shifted lines once, for about 5 zoom levels, in their own file in `waylo/Resources/`, separate
+    from `network.json`; the app switches between them as the zoom changes and uses `network.json` for
+    everything else. Done after step 12, because trains on a shared stretch must follow the shifted
+    line too.
+    *Check:* at each zoom level every line on a shared stretch can be seen, and a fake train on one
+    sits on its own line.
 15. **prot-01 done.** Tagged `prot-01`, with a short screen recording for the demo video.
     **External tester early (decided 2026-12-10):** `prot-01` also goes to one friend as an external
     TestFlight tester, so Apple's first Beta App Review happens in January and not the week before the

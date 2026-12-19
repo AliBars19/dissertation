@@ -27,6 +27,8 @@ struct ContentView: View {
 
     private let drawnLines: [DrawnLine]
 
+    private let osmLink: URL = URL(string: "https://www.openstreetmap.org/copyright")!
+
     init(){
         startRegion = MKCoordinateRegion(center: londonCenter, latitudinalMeters: startDistance, longitudinalMeters: startDistance)//spawn point is gna be 30km high and 30km wide basicaly showing the entire tube network
         tubeBounds = MapCameraBounds(
@@ -57,6 +59,21 @@ struct ContentView: View {
         }
             .mapControlVisibility(.hidden)
             .mapStyle(.standard(elevation: .flat, emphasis: .muted , pointsOfInterest: .excludingAll, showsTraffic: false))
+            .overlay(alignment: .bottomLeading){
+                Link("© OpenStreetMap", destination: osmLink)
+                    .font(.system(size: 9))
+                    .foregroundStyle(.gray)
+                    .padding(.leading, 12)
+                    .padding(.bottom, 30)
+            }
+            .overlay{
+                if drawnLines.isEmpty{
+                    VStack{
+                        Text("No lines to display. if ur seeing this something SERIOUSLY went wrong")
+                    }
+                }
+                
+            }
     }
 }
 

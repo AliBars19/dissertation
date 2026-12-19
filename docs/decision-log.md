@@ -1168,3 +1168,25 @@ Status values: `DECIDED`, `PROPOSED` (awaiting my decision or my consultant), `S
   is the average of its stopping points on the track, so it can differ from TfL's station position.
 - **Effect on the research question:** none; the track is only used for drawing.
 - **Licence:** ODbL, L-25 in `docs/licences.md`.
+
+## D-061: Lines that share track are drawn side by side, from their own file in the app
+- **Date:** 2026-12-19 · **Status:** DECIDED · **Decided by:** me
+- **Decision:** Where lines share track, the app draws them next to each other instead of on top of
+  each other. A Python script works out the shifted lines once, for about 5 zoom levels, and saves
+  them in their own JSON file bundled in the app, separate from `waylo/Resources/network.json`. The
+  file holds only the shared stretches. It is made after step 12 (trains on the map), as part of
+  step 14.
+- **Alternatives considered:** putting the shifted lines inside `network.json` (Claude Code's first
+  suggestion); sending them from the API.
+- **Reasoning:** Seen on my iPhone, some lines looked completely missing, because the line drawn last
+  covers the others. The zoom levels never change, so the shifted lines can be worked out once and
+  shipped with the app; the API has nothing to do for them and only sends live trains and arrivals.
+  **[AI-expanded]** A separate file keeps `network.json` as the real track, which is what train
+  positions are worked out from (D-060), so `TubeNetwork.swift` and its tests do not change. More
+  than one zoom level is needed because a gap that looks right on screen is a different number of
+  metres at each zoom. Measured by the AI before my code ran: the Circle shares 34 of its 36
+  stretches with other lines.
+- **Consequences:** a train on a shared stretch has to be drawn on the shifted line too, or it would
+  sit beside its own line. The new file is made from OpenStreetMap's track, so it has the same ODbL
+  credit inside it (L-25).
+- **Effect on the research question:** none; it only changes drawing.
