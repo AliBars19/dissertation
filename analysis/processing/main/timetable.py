@@ -36,6 +36,8 @@ def load_station_timetable(folder, line, day):# every station's own timetable, f
             print("no timetable in", path)
             continue
         data = json.loads(text)
+        if "timetable" not in data:
+            continue
         for route in data["timetable"]["routes"]:
             unknown.update(schedule["name"] for schedule in route["schedules"] if schedule["name"] not in SCHEDULE_DAYS)
             for date in [day - pandas.Timedelta(days=1), day, day + pandas.Timedelta(days=1)]:
