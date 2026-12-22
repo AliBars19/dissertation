@@ -699,6 +699,13 @@ Status values: `DECIDED`, `PROPOSED` (awaiting my decision or my consultant), `S
   Everything else stays as above: the middle of the minute, the same train within 180 s, else the
   nearest train, flagged. Criteria 3 is unchanged (median within 30 s on at least 20 timings over at
   least 2 days).
+- **Update 2026-12-22 (timings with seconds):** my 20 main-study timings (10 on 18 December at
+  Tottenham Court Road, 10 on 19 December at King's Cross) were written to the second as the doors
+  opened, so nothing is added to them. The 30 s stays for the pilot file, which only has minutes.
+  Written before any data from those two days was analysed. One timing (19 December, 13:05:12) has no
+  train number, so it can only match the nearest train, and one (18 December, 19:58:30) is noted as
+  slightly mistimed; both are kept. Westbound Circle trains at King's Cross are entered as
+  Hammersmith & City, because that is how TfL's data labels them.
 
 ## D-041: Stops I made to the logger myself are not gaps for criteria 5
 - **Date:** 2026-12-03 · **Status:** DECIDED · **Decided by:** me
@@ -1026,6 +1033,12 @@ Status values: `DECIDED`, `PROPOSED` (awaiting my decision or my consultant), `S
   4 hours. Across all lines 1,273 usable errors (0.1%) were made under "Service Closed"; leaving them
   out moves the Bakerloo median from 70.0 to 67.2 s and its errors over 15 minutes from 3.89% to
   1.29%, and the other lines by 0.1 s or less.
+- **Update 2026-12-22 ("Planned Closure"):** predictions made while the line's status is "Planned
+  Closure" are left out in the same way. The Waterloo & City does not run at weekends, and TfL then
+  shows "Planned Closure" instead of "Service Closed". **[AI-expanded]** Over the two weeks no other
+  line's worst status was "Planned Closure". On 12 December it covered 233 prediction changes on the
+  Waterloo & City, from trains that were not in service, against about 3,500 changes on a weekday
+  (measured by the AI before my code ran). Decided before the two-week run.
 
 ## D-057: Service status per prediction: the line's status now, then the stretch named in TfL's text
 - **Date:** 2026-12-08 · **Status:** DECIDED · **Decided by:** me
@@ -1130,6 +1143,15 @@ Status values: `DECIDED`, `PROPOSED` (awaiting my decision or my consultant), `S
   be compared with a timetable fetched a day later, which would assume nothing changed overnight;
   between 7 and 8 December the District and Piccadilly end timetables did change.
 - **Effect on the research question:** none; SQ5 is answered on 13 days instead of 14.
+- **Update 2026-12-22 (missing files and "Mondays"):** four station timetable files hold a TfL
+  "Service Unavailable" web page instead of a timetable: Golders Green inbound (Northern) and
+  Hammersmith inbound (Piccadilly) on 15 December, Waterloo inbound (Bakerloo) on 16 December, and Barons
+  Court outbound (District) on 21 December. They are skipped, so that station and
+  direction has no timetable answer that day; borrowing the day before's file would assume nothing
+  changed overnight. "Mondays" (Piccadilly, 14 and 21 December) is added to the schedule names.
+  **[AI-expanded]** Four files is about 0.04% of roughly 10,000. Without "Mondays", 99.4% of the
+  Piccadilly's next-train moments on 14 December were labelled "after timetable" and would have been
+  left out of SQ5 (measured by the AI on the files from my first, unfinished run).
 - **Licence:** TfL Unified API data, already covered by L-01.
 
 ## D-059: The final copy is taken after the logger is stopped, straight from its database

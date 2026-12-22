@@ -77,6 +77,8 @@ def correction_results(derived, lines, build_days, test_days):
     
         for day in test_days:
             next_trains = pandas.read_pickle(f"{derived}/trains_{line}_{day.date()}.pkl.gz")
+            if next_trains.empty:
+                continue
             next_trains = add_correction(add_cell_factors(line_open(next_trains)), tables)
             next_trains["corrected_next_s"] = next_trains["tfl_error_s"] - next_trains["correction_s"]
             trains.append(next_trains)

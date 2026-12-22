@@ -5,8 +5,8 @@ from processing.main.status import line_open
 from processing.main.timetable import timetable_table
 
 def load_days(derived, kind, line, days, columns):# one line's saved frames for every day, only the columns a table needs
-    frames = [line_open(pandas.read_pickle(f"{derived}/{kind}_{line}_{day.date()}.pkl.gz")) for day in days]
-    return add_cell_factors(pandas.concat(frames))[columns]
+    frames = [add_cell_factors(line_open(pandas.read_pickle(f"{derived}/{kind}_{line}_{day.date()}.pkl.gz")))[columns] for day in days]
+    return pandas.concat(frames)
 
 def error_by(errors, factor):# SQ2: median absolute and signed error by line and one factor
     errors = errors.assign(abs_error_s=errors["error_s"].abs())

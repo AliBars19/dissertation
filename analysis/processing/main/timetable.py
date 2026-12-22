@@ -12,6 +12,7 @@ SCHEDULE_DAYS = {# this may be the most yucky part of the entire dataset. so bec
     "Saturday (also Good Friday)": [5],
     "Saturdays and Public Holidays": [5],
     "Sunday": [6],
+    "Mondays": [0],
     "Tuesdays": [1],
     "Wednesdays": [2],
     "Thursdays": [3]}
@@ -30,9 +31,11 @@ def load_station_timetable(folder, line, day):# every station's own timetable, f
 
     for path in glob.glob(f"{folder}/{day.date()}/{line}_*.json.gz"):
         with gzip.open(path) as file:
-            data = json.load(file)
-        if "timetable" not in data:
+            text = file.read()
+        if text.startswith(b"<"):# TfL sent a web error page instead of the timetable
+            print("no timetable in", path)
             continue
+        data = json.loads(text)
         for route in data["timetable"]["routes"]:
             unknown.update(schedule["name"] for schedule in route["schedules"] if schedule["name"] not in SCHEDULE_DAYS)
             for date in [day - pandas.Timedelta(days=1), day, day + pandas.Timedelta(days=1)]:

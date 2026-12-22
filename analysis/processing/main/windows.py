@@ -182,7 +182,7 @@ def fresh_share(db_path,sequences, derived, status_folder, stations_folder,lines
                 "median_change_s": changes["change_s"].abs().median(),
                 "changes_over_60s": round((changes["change_s"].abs() > 60).mean(), 4),
                 "check_front": check_front,
-                "service_closed": round(1 - len(counted) / len(errors), 4),
+                "service_closed": round(1 - len(counted) / max(len(errors), 1), 4),
                 "with_status": round(errors["status"].notna().mean(), 4),
                 "median_abs_s": round(counted["error_s"].abs().median(), 1),
                 "median_signed_s": round(counted["error_s"].median(), 1),

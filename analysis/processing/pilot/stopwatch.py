@@ -3,11 +3,11 @@ import pandas
 DIRECTIONS = {"Southbound": "inbound", "Northbound":"outbound"}
 MAX_GAP = 180
 
-def load_stopwatch(csv):
+def load_stopwatch(csv, shift_s=30):
 
     timings = pandas.read_csv(csv, dtype={"train_number": str})
     timings["arrival_utc"] = pandas.to_datetime(timings["arrival_utc"], utc=True, format="ISO8601")#used ol iso for the logger too
-    timings["arrival_utc"] = timings["arrival_utc"] + pandas.Timedelta(seconds=30)
+    timings["arrival_utc"] = timings["arrival_utc"] + pandas.Timedelta(seconds=shift_s)
     return timings
 
 def nearest(candidates, when):

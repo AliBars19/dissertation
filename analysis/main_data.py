@@ -32,7 +32,7 @@ LINES = [
     "waterloo-city"]
 
 start = "2026-12-08T00:00:00Z"
-end = "2026-12-10T00:00:00Z" #will be 22.12 later
+end = "2026-12-22T00:00:00Z"
 
 db_path = "/home/alibars/Downloads/UNI/Year 3/dissertation/data/main.db"
 sq_path = "/home/alibars/Downloads/UNI/Year 3/dissertation/data/sequences"
@@ -42,16 +42,16 @@ derived = "/home/alibars/Downloads/UNI/Year 3/dissertation/data/derived"
 status_folder = "/home/alibars/Downloads/UNI/Year 3/dissertation/data/status"
 stations_folder = "/home/alibars/Downloads/UNI/Year 3/dissertation/data/timetables/stations"
 
-stopwatch_csv = "/home/alibars/Downloads/UNI/Year 3/dissertation/data/stopwatch-main-test.csv"
+stopwatch_csv = "/home/alibars/Downloads/UNI/Year 3/dissertation/data/stopwatch-main.csv"
 
 out = Path(__file__).parent / "output" / "main"
 out.mkdir(parents=True, exist_ok=True)
 
 MARGIN = pandas.Timedelta(minutes=30)
 
-BUILD_DAYS = [pandas.Timestamp("2026-12-08", tz="UTC")]
-TEST_DAYS = [pandas.Timestamp("2026-12-09", tz="UTC")]
-SQ5_DAYS = [pandas.Timestamp("2026-12-09", tz="UTC")]
+BUILD_DAYS = list(pandas.date_range("2026-12-08", "2026-12-14", tz="UTC"))
+TEST_DAYS = list(pandas.date_range("2026-12-15", "2026-12-21", tz="UTC"))
+SQ5_DAYS = list(pandas.date_range("2026-12-09", "2026-12-21", tz="UTC"))
 
 share,unparsed,horizons,stabilities,statuses,unread,timetables = wfs(db_path, sq_path, derived, status_folder, stations_folder,LINES, start, end, MARGIN)
 print("share parsed")
@@ -98,7 +98,7 @@ h1_chart(h1, interval, out / "h1.png")
 next_train_chart(next_by_line, out / "next_train.png")
 
 names = load_station_names(db_path)
-matches = match_main_stopwatch(load_stopwatch(stopwatch_csv), derived, sq_path, names)
+matches = match_main_stopwatch(load_stopwatch(stopwatch_csv, 0), derived, sq_path, names)
 print(matches.to_string())
 print(criteria3(matches))
 matches.to_csv(out / "stopwatch_matches.csv", index=False)

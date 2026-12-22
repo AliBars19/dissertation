@@ -1,0 +1,21 @@
+arrival_utc,line,station,direction,train_number,notes
+2026-12-18T19:26:18Z,northern,Tottenham Court Road,Northbound,065,Mill Hill East
+2026-12-18T19:27:47Z,northern,Tottenham Court Road,Northbound,133,High Barnet
+2026-12-18T19:29:37Z,northern,Tottenham Court Road,Northbound,221,Edgware
+2026-12-18T19:35:13Z,northern,Tottenham Court Road,Northbound,032,Golders Green
+2026-12-18T19:36:44Z,northern,Tottenham Court Road,Northbound,144,High Barnet
+2026-12-18T19:39:35Z,northern,Tottenham Court Road,Northbound,247,Edgware
+2026-12-18T19:42:45Z,northern,Tottenham Court Road,Northbound,150,High Barnet
+2026-12-18T19:44:06Z,northern,Tottenham Court Road,Northbound,066,High Barnet
+2026-12-18T19:49:38Z,northern,Tottenham Court Road,Northbound,131,High Barnet
+2026-12-18T19:58:30Z,northern,Tottenham Court Road,Northbound,222,High Barnet; mistimed so can be a little bit off
+2026-12-19T13:03:11Z,metropolitan,King's Cross St. Pancras,Eastbound,401,Aldgate
+2026-12-19T13:05:12Z,hammersmith-city,King's Cross St. Pancras,Westbound,,Hammersmith; train number not seen
+2026-12-19T13:07:29Z,metropolitan,King's Cross St. Pancras,Westbound,450,Uxbridge
+2026-12-19T13:09:56Z,circle,King's Cross St. Pancras,Eastbound,204,via Liverpool Street
+2026-12-19T13:14:18Z,metropolitan,King's Cross St. Pancras,Eastbound,433,Aldgate
+2026-12-19T13:14:32Z,metropolitan,King's Cross St. Pancras,Westbound,413,Chesham
+2026-12-19T13:16:05Z,hammersmith-city,King's Cross St. Pancras,Eastbound,266,Barking
+2026-12-19T13:18:52Z,hammersmith-city,King's Cross St. Pancras,Westbound,274,Hammersmith
+2026-12-19T13:19:41Z,circle,King's Cross St. Pancras,Eastbound,205,via Liverpool Street
+2026-12-19T13:20:26Z,hammersmith-city,King's Cross St. Pancras,Westbound,213,Hammersmith; a Circle line number

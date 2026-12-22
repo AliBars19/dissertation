@@ -5,7 +5,7 @@ import pandas
 
 
 MAX_STATUS_AGE = pandas.Timedelta(minutes=5)# the logger saves one a minute so an older snapshot means a gap
-CLOSED = "Service Closed"#i decided that if its service closed we ignore it doesnt matter what train is on it
+CLOSED = ["Service Closed", "Planned Closure"]#i decided that if its service closed we ignore it doesnt matter what train is on it
 
 
 def load_status(folder):# every saved minute of Tube status one row per line per snapshot
@@ -39,7 +39,7 @@ def add_status(frame, status):
 
 
 def line_open(frame):
-    return frame[frame["status"] != CLOSED]
+    return frame[~frame["status"].isin(CLOSED)]
 
 
 def status_table(errors):

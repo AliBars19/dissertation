@@ -138,7 +138,7 @@ def route_arrivals(trails, chosen):# horror time complexity but it works ig
                         "arrival": time1 + (time2 - time1) / 2,
                         "seen_at": progress2 == at_value})
                     
-    return pandas.DataFrame(found, columns=["trip", "train", "station", "before", "after", "bracket_s", "arrival", "seen_at"])
+    return pandas.DataFrame(found, columns=["trip", "train", "station", "before", "after", "bracket_s", "arrival", "seen_at"]).astype({"arrival": "datetime64[ns, UTC]", "bracket_s": "float64", "seen_at": "bool"})
 
 def route_terminus_arrivals(trails):
     trips = trails.groupby("trip").agg(
