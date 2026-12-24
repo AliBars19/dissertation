@@ -49,3 +49,11 @@ func getTestNetwork() throws -> TubeNetwork {
         try resolveTubeNetwork(Data("hello".utf8))
     }    
 }
+
+@Test func exactNumOfStations() throws {
+    let network: TubeNetwork = try getTestNetwork()
+    let stations: [Station] = uniqueStations(network)
+
+    #expect(stations.count == 272)
+    #expect(stations.filter({$0.code == "OXC"}).count == 1)
+}
