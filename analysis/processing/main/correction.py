@@ -72,7 +72,7 @@ def correction_results(derived, lines, build_days, test_days):
         tables = build_tables(load_errors(derived, line, build_days))
         test = add_correction(load_errors(derived, line, test_days), tables)
         test["corrected_error_s"] = test["error_s"] - test["correction_s"]
-        tested.append(test[["line_id", "train", "tfl_newest_timestamp", "error_s", "corrected_error_s", "level"]])
+        tested.append(test[["line_id", "train", "tfl_newest_timestamp", "error_s", "corrected_error_s", "level"]].astype({"line_id": "category", "train": "category"}))
         levels.append(test["level"].value_counts(normalize=True).rename(line))
     
         for day in test_days:
@@ -81,7 +81,7 @@ def correction_results(derived, lines, build_days, test_days):
                 continue
             next_trains = add_correction(add_cell_factors(line_open(next_trains)), tables)
             next_trains["corrected_next_s"] = next_trains["tfl_error_s"] - next_trains["correction_s"]
-            trains.append(next_trains)
+            trains.append(next_trains[["line_id", "band", "due", "after_timetable", "tfl_error_s", "timetable_error_s", "corrected_next_s"]])
     
     tested = pandas.concat(tested)
     return tested, pandas.concat(levels, axis=1).T.sort_index(axis=1).round(3), pandas.concat(trains), h1_interval(tested)

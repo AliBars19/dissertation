@@ -489,3 +489,26 @@ that must pass before I start the next one.
     taken with the logger stopped (D-059): `bash data/pull.sh final`. **Steps for 22 December:**
     stop the logger, pull with `final`, set `start`/`end` to 8 and 22 December, `BUILD_DAYS` 8 to 14,
     `TEST_DAYS` 15 to 21, `SQ5_DAYS` 9 to 21 and the real stopwatch file, then run overnight.
+    **Final run (DONE 2026-12-23, 8 to 21 December, all 11 lines):** my own two runs stopped, one on a
+    timetable file that was a TfL error page (D-058 update), one when the laptop ran out of memory.
+    The AI then ran `main_data.py` at my request, through a temporary script that did each day in its
+    own process and used a copy of `correction.py` with two memory-saving lines; the copy gave
+    identical results to my file on three lines and five days. The other analysis code was mine
+    unchanged. 2.45 million inferred stops, 75.0 million usable errors.
+    - **Criteria 1 and 2:** 10 of 11 lines pass both on every day (criteria 1 from 87.1% on the
+      Hammersmith & City to 99.2% on the Circle; highest daily median 50 s). The Waterloo & City fails
+      (45.4%), for the reason in step 19.
+    - **Criteria 3:** passes. All 20 timings matched over 2 days, 19 by train number, median 17.2 s.
+    - **H1 holds:** on 39.3 million week-2 predictions the median absolute error falls from 55.9 s to
+      39.8 s, a gain of 16.1 s (29%), 95% interval 15.8 to 16.4 s; mean 84.4 s to 61.1 s (28%). All 11
+      lines improve, from 5.4 s (Waterloo & City) to 28.6 s (Jubilee).
+    - **SQ2:** the median error grows from 21 to 26 s under a minute out to 53 to 81 s at 8 to 15
+      minutes (no Waterloo & City figures that far out). It is worst from 16:00 to 19:00 on 9 of 11
+      lines. Severe Delays change it little (at most 18 s more than Good Service, on the Piccadilly).
+      5.1% of prediction changes are over 60 s.
+    - **SQ5 (week 2):** TfL beats the timetable and the correction beats TfL on all 11 lines; for
+      example Hammersmith & City 117.4 / 32.7 / 29.2 s and Victoria
+      45.4 / 30.1 / 24.1 s (timetable / TfL / corrected). Over 9 to 21 December TfL beats the timetable in
+      every time band, except one each on the Victoria and the Waterloo & City.
+    - **Unread status texts:** 0.64% of usable errors fall back to the line's status, most on the
+      Piccadilly (2.2% of its errors, 10 texts).
