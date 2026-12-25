@@ -27,6 +27,8 @@ struct ContentView: View {
 
     private let drawnLines: [DrawnLine]
 
+    private let stationsList: [Station] 
+
     private let osmLink: URL = URL(string: "https://www.openstreetmap.org/copyright")!
 
     init(){
@@ -42,11 +44,15 @@ struct ContentView: View {
 
         if let network: TubeNetwork{
             drawnLines = convertNetwork(network)
+            stationsList = uniqueStations(network)
         }
         else{
-            print("ALL LINES NOT init")
+            print("ALL LINES NOT init therefore neither are station dots")
             drawnLines = []
+            stationsList = []
         }
+
+        
     }
 
     var body: some View{
@@ -54,6 +60,12 @@ struct ContentView: View {
             ForEach(drawnLines){ line in
                 ForEach(line.tracks.indices, id: \.self){ i in
                     MapPolyline(coordinates: line.tracks[i]).stroke(line.colour, lineWidth: 4)    
+                }
+            }
+            ForEach(stationsList.indices, id: \.self){ i in
+                let coords: CLLocationCoordinate2D = CLLocationCoordinate2D(latitude: stationsList[i].lat, longitude: stationsList[i].lon)
+                Annotation(stationsList[i].name, coordinate: coords){
+                    Circle().fill(.white).stroke(.black,lineWidth: 2).frame(width: 8, height: 8)
                 }
             }
         }
