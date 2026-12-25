@@ -346,6 +346,14 @@ into the first week of phase C.
    still cover each other, which is fixed in step 14 (D-061). Step 8 DONE.
 9. **Stations.** A dot at each station with `Annotation`, and tapping one selects it.
    *Check:* 16 dots; tapping each one selects the right station.
+   *Progress (2026-12-25):* one dot per station on all 11 lines, so 272 dots and not the 16 in the
+   check: `network.json` has 384 entries because a station is listed once per line, and
+   `uniqueStations` joins the ones with the same code at their average position. Tapping a dot shows
+   its name at the top of the screen for now. Dots and their tap areas change size over 10 zoom levels
+   (`ZoomLevel.swift`), and at the furthest level tapping is off. The first version was very laggy,
+   because every change of level ran the whole map again; the level now lives in its own object
+   (`ZoomState`) that only the dots read, and it is smooth on my iPhone. The side-by-side lines in
+   step 14 can use the same levels, 10 instead of the "about 5" planned. Step 9 DONE.
 10. **The pull-up sheet.** It opens when a station is selected and shows a fake station-arrivals
     file from the contract, in the layout of wireframe C ("TfL says" and "Likely" columns), using
     `presentationDetents`.
