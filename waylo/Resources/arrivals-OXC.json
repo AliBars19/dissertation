@@ -1,0 +1,10 @@
+{"ts": "2026-12-25T18:30:00Z", "st": "OXC",
+ "ar": [
+  {"v": "210", "l": 10, "p": 11, "d": "BXN", "a": 172, "k": 195, "n": "usually about 30 s late"},
+  {"v": "034", "l": 2, "p": 3, "d": "EPG", "a": 58, "k": 64, "n": "usually on time"},
+  {"v": "225", "l": 10, "p": 12, "d": "WWL", "a": 25, "k": 31, "n": "usually on time"},
+  {"v": "207", "l": 1, "p": 5, "d": "EAC", "a": 340},
+  {"v": "041", "l": 2, "p": 4, "a": 131, "k": 190, "n": "usually about 1 min late"},
+  {"v": "217", "l": 10, "p": 11, "d": "BXN", "a": 0, "k": 0, "n": "usually on time"},
+  {"v": "052", "l": 2, "p": 4, "d": "EBY", "a": 610, "k": 655, "n": "usually about 1 min late"}
+ ]}

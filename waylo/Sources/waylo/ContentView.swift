@@ -80,6 +80,9 @@ struct ContentView: View {
                     zoom.level = cam
                 }
             }
+            .sheet(item: $selectedStation){ station in 
+                Text(station.name).presentationDetents([.medium, .large])
+            }
             .mapControlVisibility(.hidden)
             .mapStyle(.standard(elevation: .flat, emphasis: .muted , pointsOfInterest: .excludingAll, showsTraffic: false))
             .overlay(alignment: .bottomLeading){
@@ -95,11 +98,7 @@ struct ContentView: View {
                         Text("No lines to display. if ur seeing this something SERIOUSLY went wrong")
                     }
                 }
-                if let station = selectedStation {
-                    VStack{
-                        Text(station.name)
-                    }
-                }   
+
                 
             }
     }
