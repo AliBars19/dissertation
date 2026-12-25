@@ -29,6 +29,7 @@ struct ContentView: View {
     private let stationsList: [Station] 
 
     @State private var selectedStation: Station?
+    @State private var level: Int
 
     private let osmLink: URL = URL(string: "https://www.openstreetmap.org/copyright")!
 
@@ -52,8 +53,7 @@ struct ContentView: View {
             drawnLines = []
             stationsList = []
         }
-
-        
+        level=5
     }
 
     var body: some View{
@@ -70,14 +70,22 @@ struct ContentView: View {
                 Annotation(stationsList[i].name, coordinate: coords){
                     Circle()
                         .fill(.white)
-                        .stroke(.black,lineWidth: 3)
-                        .frame(width: 12, height: 12)
+                        .stroke(.black,lineWidth: dotSize(level)/3)
+                        .frame(width: dotSize(level)*2, height: dotSize(level)*2)
+                        .frame(width: tapSize(level), height: tapSize(level))
+                        .contentShape(Rectangle())
                         .onTapGesture {
                             selectedStation = stationsList[i]
                         }
                 }
             }
         }
+            .onMapCameraChange(frequency: .onEnd){ context in 
+                let cam: Int = zoomLevel(context.camera.distance)
+                if cam != level {
+                    level = cam
+                }
+            }
             .mapControlVisibility(.hidden)
             .mapStyle(.standard(elevation: .flat, emphasis: .muted , pointsOfInterest: .excludingAll, showsTraffic: false))
             .overlay(alignment: .bottomLeading){
