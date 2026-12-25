@@ -12,7 +12,6 @@ struct ContentView: View {
 
     private let minZoom: Double = 2_000
     private let maxZoom: Double = 200_000
-
     private let startDistance: Double = 4_000
 
     private let londonCenter: CLLocationCoordinate2D = CLLocationCoordinate2D(latitude: 51.5073, longitude: -0.1276)//focusing the center on charing cross station basically the center of underground
@@ -28,6 +27,8 @@ struct ContentView: View {
     private let drawnLines: [DrawnLine]
 
     private let stationsList: [Station] 
+
+    @State private var selectedStation: Station?
 
     private let osmLink: URL = URL(string: "https://www.openstreetmap.org/copyright")!
 
@@ -63,9 +64,17 @@ struct ContentView: View {
                 }
             }
             ForEach(stationsList.indices, id: \.self){ i in
+                
                 let coords: CLLocationCoordinate2D = CLLocationCoordinate2D(latitude: stationsList[i].lat, longitude: stationsList[i].lon)
+                
                 Annotation(stationsList[i].name, coordinate: coords){
-                    Circle().fill(.white).stroke(.black,lineWidth: 2).frame(width: 8, height: 8)
+                    Circle()
+                        .fill(.white)
+                        .stroke(.black,lineWidth: 3)
+                        .frame(width: 12, height: 12)
+                        .onTapGesture {
+                            selectedStation = stationsList[i]
+                        }
                 }
             }
         }
@@ -78,12 +87,17 @@ struct ContentView: View {
                     .padding(.leading, 12)
                     .padding(.bottom, 30)
             }
-            .overlay{
+            .overlay(alignment: .top){
                 if drawnLines.isEmpty{
                     VStack{
                         Text("No lines to display. if ur seeing this something SERIOUSLY went wrong")
                     }
                 }
+                if let station = selectedStation {
+                    VStack{
+                        Text(station.name)
+                    }
+                }   
                 
             }
     }
