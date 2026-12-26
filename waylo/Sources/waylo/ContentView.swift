@@ -81,7 +81,7 @@ struct ContentView: View {
                 }
             }
             .sheet(item: $selectedStation){ station in 
-                Text(station.name).presentationDetents([.medium, .large])
+                StationSheet(station: station).presentationDetents([.medium, .large])
             }
             .mapControlVisibility(.hidden)
             .mapStyle(.standard(elevation: .flat, emphasis: .muted , pointsOfInterest: .excludingAll, showsTraffic: false))

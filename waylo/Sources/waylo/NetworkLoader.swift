@@ -20,3 +20,23 @@ func loadTubeNetwork() -> TubeNetwork? {
 
     return network
 }
+
+func loadArrivals (_ code: String) -> StationArrivals?{
+
+    guard let arrivalsURL: URL = Bundle.main.url(forResource: "arrivals-\(code)", withExtension: "json") else {
+        print("oxc arrivals couldnt be found on device")
+        return nil
+    }
+
+    guard let data: Data = try? Data(contentsOf: arrivalsURL) else {
+        print("data corrupted gang")
+        return nil
+    }
+
+    guard let arrivals: StationArrivals = try? resolveArrivals(data) else {
+        print("arrivals couldnt be resolved")
+        return nil
+    }
+
+    return arrivals
+}
