@@ -2,6 +2,7 @@ version: 1
 bundleID: uk.co.waylo.app
 infoPath: Info.plist
 resources: 
-  - Resources/network.json
+  - Resources/network.json  
+  - Resources/platforms.json
   - Resources/arrivals-OXC.json
   - Resources/arrivals-KSX.json

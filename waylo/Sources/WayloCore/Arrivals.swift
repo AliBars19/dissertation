@@ -32,14 +32,6 @@ public struct StationArrivals: Decodable, Sendable{
     }
 }
 
-public func resolveArrivals(_ data: Data) throws -> StationArrivals {
-
-    let decoder: JSONDecoder = JSONDecoder()
-    let arrivals: StationArrivals = try decoder.decode(StationArrivals.self , from: data)
-
-    return arrivals
-}
-
 public func arrivalText(_ seconds: Int) -> String {
     let mins = (seconds + 30) / 60
 
@@ -49,3 +41,4 @@ public func arrivalText(_ seconds: Int) -> String {
 
     return "\(mins) min"
 }
+
