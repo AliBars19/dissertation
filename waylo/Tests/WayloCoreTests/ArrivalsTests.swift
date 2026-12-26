@@ -18,3 +18,12 @@ private func getStationArrivals() throws -> StationArrivals{
     #expect(oxc.arrivals[3].likelySecondsToArrival == nil)
     #expect(oxc.arrivals[4].destination == nil)
 }
+
+@Test func textMatch() async throws {
+
+    #expect(arrivalText(0) == "Due")
+    #expect(arrivalText(29) == "Due")
+    #expect(arrivalText(30) == "1 min")
+    #expect(arrivalText(89) == "1 min")
+    #expect(arrivalText(90) == "2 min")
+}

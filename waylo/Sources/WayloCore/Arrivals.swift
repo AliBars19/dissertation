@@ -39,3 +39,13 @@ public func resolveArrivals(_ data: Data) throws -> StationArrivals {
 
     return arrivals
 }
+
+public func arrivalText(_ seconds: Int) -> String {
+    let mins = (seconds + 30) / 60
+
+    if(seconds < 30){
+        return "Due"
+    }
+
+    return "\(mins) min"
+}
