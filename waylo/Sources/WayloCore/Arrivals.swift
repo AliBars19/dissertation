@@ -42,3 +42,18 @@ public func arrivalText(_ seconds: Int) -> String {
     return "\(mins) min"
 }
 
+public func platformDirection(_ platform: String) -> String {
+    if platform.isEmpty{
+        return "Not Available"
+    }
+    
+    let direction: String = platform
+                                .components(separatedBy: "Platform")[0]
+                                .trimmingCharacters(in: CharacterSet(charactersIn: " -"))
+
+    if direction.isEmpty{
+        return platform
+    }
+
+    return direction
+}

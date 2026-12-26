@@ -10,7 +10,7 @@ private func getStationArrivals() throws -> StationArrivals{
 }
 
 @Test func StationMatch()throws {
-    let oxc = try getStationArrivals()
+    let oxc: StationArrivals = try getStationArrivals()
 
     #expect(oxc.station == "OXC")
     #expect(oxc.arrivals.count == 7)
@@ -26,4 +26,12 @@ private func getStationArrivals() throws -> StationArrivals{
     #expect(arrivalText(30) == "1 min")
     #expect(arrivalText(89) == "1 min")
     #expect(arrivalText(90) == "2 min")
+}
+
+@Test func platformMatch() async throws {
+    #expect(platformDirection("Southbound - Platform 5") == "Southbound")
+    #expect(platformDirection("Westbound - Platform 26") == "Westbound")
+    #expect(platformDirection("Inner Rail - Platform 3") == "Inner Rail")
+    #expect(platformDirection("Platform 2/3") == "Platform 2/3")
+    #expect(platformDirection("") == "Not Available")
 }
