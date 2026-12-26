@@ -11,8 +11,9 @@ one.
 
 ## What the app is (decisions it follows)
 - **One main screen:** a MapKit map, muted, with my own lines, stations and trains drawn on it (D-010,
-  D-018, D-037). Tapping a station or line opens a pull-up sheet with arrivals; tapping a line shows
-  my own straight strip of that line with its trains between stations.
+  D-018, D-037). Tapping a station opens a pull-up sheet with one card per line; picking a direction
+  zooms the map to that line with its trains; tapping a train shows its next stops (D-062, revised
+  2026-12-26: this replaces the straight strip).
 - **Before a tap:** the map shows the trains the logger recorded at the same time and day of the week,
   labelled with the date they were recorded (D-021).
 - **Live data only after a tap** (D-010). Train positions between stations are labelled as estimated.
@@ -28,7 +29,7 @@ one.
 |---|---|---|---|---|
 | **The API** | Java (D-039) | Calls TfL with my key and caches; parses the position text into a state and station (D-030); decides which two stations each train is between, its state and its time to the next station, never letting either go backwards; applies the lookup-table correction; serves logged replays (D-021) | My VPS, as its own service next to the logger, over HTTPS | JUnit on Fedora; `curl` against the running API |
 | **WayloCore** | Swift, Foundation only | Reads the API's payload and works out where each train is along the track (see "How a train is placed on the map"); no SwiftUI or MapKit, so it builds on Linux | A second target in the app's package (`Sources/WayloCore/`, tests in `Tests/WayloCoreTests/`), chosen over a separate package on 2026-11-30 because it is simpler | On Fedora: plain `swift test` fails because it builds the app target, which imports SwiftUI; `swift build --target WayloCoreTests-test-runner` then `swift test --skip-build` builds and runs only the WayloCore tests (checked 2026-12-01, Swift 6.4.2) |
-| **The app** | Swift and SwiftUI | Draws what WayloCore works out: map, stations, trains, sheet, line strip | iPhone 11, installed with xtool | By hand on the phone, against the check for each step |
+| **The app** | Swift and SwiftUI | Draws what WayloCore works out: map, stations, trains, sheet | iPhone 11, installed with xtool | By hand on the phone, against the check for each step |
 | **Static network data** | JSON files | Station positions and the shape of each line, from TfL's route endpoint, bundled in the app because they do not change | Inside the app | Checked once by hand per line |
 
 **Split of the work (decided 2026-12-10):** the API decides *where in the network* a train is (the
@@ -79,6 +80,11 @@ to `t`; `t` is left out at a terminus; `a` and `r` are left out when unknown; `d
 out when TfL gives none; a full ID if it is not a `940GZZLU` station); `k` the "Likely" time until `t` (seconds after
 `ts`), left out until 0.5.0. The map has a toggle between TfL's time and the "Likely" time for placing
 trains (decided 2026-12-01); TfL's time is the default until the correction exists.
+
+**Added 2026-12-26 (D-063):** `nx`, the stops after `t`, in order, up to five, for the card of a tapped
+train: `"nx": [{"t": "WRR", "a": 148}, {"t": "EUS", "a": 232}]`. `t` is the station, `a` TfL's time in
+seconds after `ts`, and `k` the "Likely" time, left out until 0.5.0. Left out when TfL gives no later
+stops.
 
 **Where each state is drawn (decided 2026-12-01).** AT is drawn on `f`. The other states each own a
 third of the stretch from `f` to `t`: DEPARTED 0 to 1/3, BETWEEN 1/3 to 2/3, ARRIVING 2/3 to 1. With
@@ -358,12 +364,21 @@ into the first week of phase C.
     file from the contract, in the layout of wireframe C ("TfL says" and "Likely" columns), using
     `presentationDetents`.
     *Check:* opens, drags between heights, closes, and shows the selected station's fake arrivals.
-11. **The line strip.** Tapping a line shows my own drawing of it as a straight row of stations, with
-    the trains from a fake line file placed by state (AT on a station, BETWEEN halfway, ARRIVING near
-    the next one, DEPARTED just past the last one).
-    *Check:* fake trains in all four states sit in the right places.
-12. **Trains on the map.** The same fake line file drawn on the map, each train placed on the track
-    shape between its stations, marked as estimated.
+    *Progress (2026-12-26):* the sheet opens at two heights and lists the fake arrivals for Oxford
+    Circus and King's Cross, soonest first; every other station says there are none.
+    **REVISED 2026-12-26 (D-062):** the layout is the hi-fi design in `docs/design/wireframes.md`: one
+    card per line in its colour, split by direction, with the next two trains each. The directions
+    come from a fake platform table in the shape of `/v1/platforms`.
+    *Check:* Oxford Circus has three cards, each with its directions and both columns.
+11. **Picking a direction.** **REVISED 2026-12-26 (D-062):** this replaces the line strip. Tapping a
+    direction zooms the map to three stops either side of the station, keeps the whole line bright,
+    fades the others and names those stops; a back button returns to all the cards.
+    *Check:* each direction at Oxford Circus shows the right seven stops above the sheet, the line
+    carries on past them, and it stays smooth on my iPhone.
+12. **Trains on the map.** A fake line file drawn on the map, each train placed on the track shape
+    between its stations by its state (AT on a station, the other three in their own third), marked as
+    estimated. **Added 2026-12-26 (D-062):** only trains within three stops of the station are drawn.
+    Done last: tapping a train shows its next stops with both times (`nx`, D-063).
     *Check:* each fake train sits on the line between the right two stations, and rules R2 and R3
    hold: a fake train whose time to the next station goes up stops instead of moving back (WayloCore
    tests on Fedora).
@@ -372,8 +387,9 @@ into the first week of phase C.
     *Check:* the warning shows on first launch only; attribution is on the map.
 14. **All lines.** Static data for every line that the main study covers (D-011). Lines with
     branches (Northern, District, Central, Metropolitan) and the Circle line have more than one
-    route; how the strip draws a branch is decided here.
-    *Check:* every line draws on the map in the right place; one branching line works on the strip.
+    route; what "three stops either side" shows where a line branches is decided here (D-062).
+    *Check:* every line draws on the map in the right place; picking a direction works at a station
+    next to a branch.
     **Added 2026-12-19 (D-061):** lines that share track are drawn side by side. A Python script makes
     the shifted lines once, for about 5 zoom levels, in their own file in `waylo/Resources/`, separate
     from `network.json`; the app switches between them as the zoom changes and uses `network.json` for
@@ -425,7 +441,7 @@ into the first week of phase C.
 25. **Correction on the server.** The lookup table built in the main study (SQ3) copied to the VPS;
     the arrivals route adds the "Likely" time and a plain note such as "usually about 1 min late".
     *Check:* JUnit tests with worked examples from the analysis give the same corrections.
-26. **"Likely" in the sheet.** The app shows the new fields (wireframe C).
+26. **"Likely" in the sheet.** The app shows the new fields (D-062).
     *Check:* the worked examples appear correctly on the phone.
 27. **About screen.** What the app is, how "Likely" is worked out, the data dates, the research
     prototype warning, attribution, and that location never leaves the phone (D-006).
@@ -455,7 +471,7 @@ done by hand on the phone and recorded. Results go in the report's testing secti
 ## Open decisions
 | Question | Options | My pick so far | Decide by |
 |---|---|---|---|
-| Lines with branches on the strip | One strip per branch, or a forked drawing | Decide on the Northern line | step 14 |
+| Three stops either side where a line branches (D-062) | Show every branch, or only the one the next train takes | Decide on the Northern line | step 14 |
 | Which lines appear at all | Every line in the main study, or only those where arrivals could be inferred (D-011) | Follows the main study | step 14 |
 | Domain name for the API | Any cheap domain pointed at the VPS | | step 16 |
 | How the API is built in Java | The JDK's built-in HTTP server, or a small framework | | step 16 |

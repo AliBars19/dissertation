@@ -53,6 +53,15 @@ Link: https://claude.ai/artifact/7CQy7iHB13etbT7NbCWkXR
 - **B:** dashed "typical" trains until a tap, then the selected line goes live.
 - **C:** tapping a line turns the map into a straight strip with trains between stations.
 
+## Hi-fi design of the station sheet (final, 2026-12-26)
+Made by Claude Code (Claude Opus 5.6) on 2026-12-26 at my request, from my own changes to prototype C,
+and approved by me (D-062). It is a mock-up with fake trains, hosted outside this repo, and not project
+code; its tracks come from `waylo/Resources/network.json`. It shows four states: the map, the station
+sheet, a direction picked and a train tapped. The straight strip in prototype C is no longer part of
+the app.
+
+Link (private to my account): https://claude.ai/artifact/14BUSm5oGoVeC9Sp2JJ1PV
+
 ## Screenshots
 Captured on 2026-11-02 from the prototype page. All data is fake.
 

@@ -641,6 +641,8 @@ Status values: `DECIDED`, `PROPOSED` (awaiting my decision or my consultant), `S
   map is zoomed in. The line strip keeps a place for my own drawing, where one line's stations can be
   spaced evenly, and it matches the station order and positions used in the analysis (D-030, D-031).
   The location dot stays on the device (D-006).
+- **REVISED 2026-12-26 (D-062):** the straight strip is dropped. Picking a direction in the sheet zooms
+  the map to that line instead.
 
 ## D-038: The app talks only to my VPS API, which does all the data work
 - **Date:** 2026-11-30 · **Status:** DECIDED · **Decided by:** me
@@ -1212,3 +1214,44 @@ Status values: `DECIDED`, `PROPOSED` (awaiting my decision or my consultant), `S
   sit beside its own line. The new file is made from OpenStreetMap's track, so it has the same ODbL
   credit inside it (L-25).
 - **Effect on the research question:** none; it only changes drawing.
+
+## D-062: The station sheet has one card per line, and picking a direction zooms the map
+- **Date:** 2026-12-26 · **Status:** DECIDED · **Decided by:** me
+- **Decision:** This is the final design of the station sheet, made as a clickable mock-up before the
+  code (link in `docs/design/wireframes.md`).
+  - **The sheet:** one card per line at the station, with a border and header in the line's colour.
+    Each card is split by direction, with the note and the next two trains, and the "TfL says" and
+    "Likely" columns.
+  - **Picking a direction:** the map zooms so that three stops either side of the station fit. The
+    whole line stays bright and the other lines fade. Only those three stops either side have names
+    and trains. Trains that have passed the station are fainter, and the sheet lists only the trains
+    still coming, with where each one is. If none is within three stops, the next one is still listed.
+  - **Tapping a train:** the sheet shows where it is going, where it is now (marked as estimated) and
+    its next stops with both times (D-063).
+  - **The straight strip (D-037) is dropped.**
+- **Alternatives considered:** keeping the strip as well as the zoom; one coloured border around the
+  whole sheet (does not work where a station has several lines: Oxford Circus has three and King's
+  Cross six); highlighting only the seven stops, which made the line look as if it ended there.
+- **Reasoning:** The zoomed map shows what the strip would have shown, where the trains are, so
+  building both is the same thing twice, with prot-01 due on 10 January. I settled the final look now
+  so that the sheet is built once. **[AI-expanded]** The cost is that stops close together in central
+  London are more cramped than on an evenly spaced strip.
+- **Consequences:** the sheet needs the platform table (`/v1/platforms`) to know the directions, so
+  prot-01 has a fake one; a platform with no direction in its text shows the platform's name. Building
+  order: cards, picking a direction, trains, tapping a train, which comes last because the app works
+  without it. How three stops either side works where a line branches is decided in step 14.
+- **Effect on the research question:** none; the two times are still shown side by side.
+
+## D-063: The trains route also sends each train's later stops
+- **Date:** 2026-12-26 · **Status:** DECIDED · **Decided by:** me (suggested by Claude Code)
+- **Decision:** In `GET /v1/lines/{line}/trains`, each train also has `nx`, the stops after its next
+  one, up to five, each with the station and the time.
+- **Alternatives considered:** the app asking for the arrivals of each later station and picking out the
+  train by its number, which is up to five more requests for one tap.
+- **Reasoning:** The card for a tapped train (D-062) shows when it reaches each stop, but the contract
+  only had the next one. **[AI-expanded]** TfL's line arrivals already hold every station's predictions,
+  so the API can fill `nx` from the copy it keeps, with no more calls to TfL. It is cheaper to add
+  before the API is built.
+- **Consequences:** `nx` is added to `map.json` when the trains are built. The payload gets bigger, so
+  the "about 2 KB" in rule R4 is measured again once the route exists.
+- **Effect on the research question:** none.
