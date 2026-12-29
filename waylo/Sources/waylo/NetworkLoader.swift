@@ -43,7 +43,7 @@ func loadArrivals (_ code: String) -> StationArrivals?{
 
 func loadPlatforms() -> [Int: String] {
     
-    guard let platformURL : URL = Bundle.main.url(forResource: "network", withExtension: "json") else {//copied from above
+    guard let platformURL : URL = Bundle.main.url(forResource: "platforms", withExtension: "json") else {//copied from above
         print("platform could not be found on device")
         return [:]// returning this instead of nil because you should still be able to safely use the app without it
     }

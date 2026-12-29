@@ -4,29 +4,40 @@ import WayloCore
 struct StationSheet: View {
     
     let station: Station
-    private let trains: [Arrival]
+    private let cards: [LineCard]
 
     init(station: Station){
         self.station = station
 
         if let loadedArrivals: StationArrivals = loadArrivals(station.code){
-            trains = loadedArrivals.arrivals.sorted(by: {$0.secondsToArrival<$1.secondsToArrival})
+            let loadedPlatforms: [Int: String] = loadPlatforms()
+
+            cards = lineCards(loadedArrivals.arrivals, loadedPlatforms)
         }
         else {
             print("loading arrivals failed gang")
-            trains = []
+            cards = []
         }
     }
 
     var body: some View {
         VStack{
             Text(station.name)
-            if trains.isEmpty {
+            if cards.isEmpty {
                 Text("No arrival information")
             }
             else{
-                ForEach(trains.indices, id: \.self){ i in
-                    Text("\(trains[i].secondsToArrival) seconds to arrival")
+                ForEach(cards.indices, id: \.self){ i in
+                
+                    Text("line \(cards[i].line)")
+                    ForEach(cards[i].directions.indices, id: \.self){ j in
+                        
+                        Text("\(cards[i].directions[j].direction)")
+                        ForEach(cards[i].directions[j].trains.indices, id: \.self){ k in
+
+                            Text(arrivalText(cards[i].directions[j].trains[k].secondsToArrival))
+                        }
+                    }
                 }
             }
         }

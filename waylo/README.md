@@ -243,8 +243,8 @@ From 20 on, the two files are replaced by the API and everything to the right st
 | 10.4 | The platform table is read, and a platform becomes a direction (`platformDirection`) | done |
 | 10.5 | One line's trains split by direction (`splitDirections`) | done |
 | 10.6 | All the trains split into one card per line (`lineCards`), with a test. **Break** | done |
-| 10.7 | The phone loads the platform table, and the sheet shows plain cards: line, direction, times. **Break** | now |
-| 10.8 | Destination names instead of codes, and line names | |
+| 10.7 | The phone loads the platform table, and the sheet shows plain cards: line, direction, times. **Break** | done |
+| 10.8 | Destination names instead of codes, and line names | now |
 | 10.9 | The final look: colours, border, "TfL says" and "Likely", note, scrolling. Step 10 done. **Break** | |
 | **11. Picking a direction** | | |
 | 11.1 | WayloCore finds the three stops either side of a station on a line, with a test. **Break** | |
