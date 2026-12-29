@@ -208,6 +208,143 @@ due 21 Feb 2027), and the "Likely" time needs the lookup table from the main stu
 `analysis/README.md`). The API must never disturb the logger during the main collection (7 to 20
 December). Christmas falls inside phase B.
 
+## Mini steps and break points (added 2026-12-26)
+The build plan below split into pieces small enough for one sitting. The numbers match its steps, and
+the build plan keeps the full checks. **Break** marks a good place to stop: everything works, it is
+committed, and nothing is half finished.
+
+### Where the station sheet's data goes
+```
+arrivals-OXC.json ---> list of trains ---+
+                                         +---> cards ---> the sheet
+platforms.json ------> directions -------+
+```
+From 20 on, the two files are replaced by the API and everything to the right stays the same.
+
+### Already done
+| Step | What I have |
+|---|---|
+| 1 | A clean project, with WayloCore tested on Fedora |
+| 2 | The API contract and `map.json` |
+| 3 | A TestFlight build that installs on my iPhone |
+| 4 | The Swift basics |
+| 5 and 6 | A muted map centred on London |
+| 7 | The network file: stations and real track for all 11 lines |
+| 8 | All 11 lines drawn in their colours |
+| 9 | 272 station dots that can be tapped and change size with the zoom |
+
+### prot-01: the map and sheet with fake data (to 10 Jan 2027)
+| Mini step | What I get | Status |
+|---|---|---|
+| **10. The sheet** | | |
+| 10.1 | An empty sheet opens when a station is tapped | done |
+| 10.2 | The fake arrivals are read, sorted and listed | done |
+| 10.3 | Seconds become "3 min" (`arrivalText`) | done |
+| 10.4 | The platform table is read, and a platform becomes a direction (`platformDirection`) | done |
+| 10.5 | One line's trains split by direction (`splitDirections`) | done |
+| 10.6 | All the trains split into one card per line (`lineCards`), with a test. **Break** | now |
+| 10.7 | The phone loads the platform table, and the sheet shows plain cards: line, direction, times. **Break** | |
+| 10.8 | Destination names instead of codes, and line names | |
+| 10.9 | The final look: colours, border, "TfL says" and "Likely", note, scrolling. Step 10 done. **Break** | |
+| **11. Picking a direction** | | |
+| 11.1 | WayloCore finds the three stops either side of a station on a line, with a test. **Break** | |
+| 11.2 | Tapping a direction is remembered, the sheet shows only that card, and a back button undoes it | |
+| 11.3 | The map moves to fit those seven stops above the sheet. **Break** | |
+| 11.4 | The chosen line stays bright, the others fade, and the seven stops have names | |
+| 11.5 | Smooth on my iPhone. Step 11 done. **Break** | |
+| **12. Trains on the map** | | |
+| 12.1 | A fake file of trains on a line, read and tested | |
+| 12.2 | WayloCore finds the point a given fraction of the way along a stretch of track, with a test. **Break** | |
+| 12.3 | One train drawn in the right place | |
+| 12.4 | Every train within three stops, pointing the right way, faded once past the station. **Break** | |
+| 12.5 | Trains move between updates and never go backwards (R2, R3), with tests. **Break** | |
+| 12.6 | Tapping a train shows its next stops (`nx`, D-063). Can wait if time is short. Step 12 done. **Break** | |
+| **13. First launch** | | |
+| 13.1 | "Powered by TfL Open Data" on the map | |
+| 13.2 | The warning, shown once and remembered. Step 13 done. **Break** | |
+| **14. All lines** | | |
+| 14.1 | Decide what three stops either side means where a line splits, then build it. **Break** | |
+| 14.2 | A Python script makes the side-by-side lines (D-061), checked on a plot. **Break** | |
+| 14.3 | The app draws them for each zoom level, and trains follow them. Step 14 done. **Break** | |
+| **15. prot-01** | | |
+| 15.1 | The JSON files added to `project.yml`, and a TestFlight build | |
+| 15.2 | My friend installs it, screen recording, tag `prot-01`. **Break** | |
+
+**If time runs out before 10 January,** these wait, in this order: 14.2 and 14.3, then 12.6. The app
+still works without them.
+
+### prot-02: the API and live data (11 Jan to 7 Feb 2027)
+| Mini step | What I get | Status |
+|---|---|---|
+| **16. API skeleton** | | |
+| 16.1 | The two open choices settled: the domain, and how the Java server is built. **Break** | |
+| 16.2 | A server on my laptop answers one address with a fixed arrivals file. **Break** | |
+| 16.3 | The same server running on the VPS next to the logger, restarting by itself | |
+| 16.4 | The domain and HTTPS, so `curl https://...` works from anywhere. Step 16 done. **Break** | |
+| **17. Position text parser** | | |
+| 17.1 | The simple texts ("At X", "Approaching X", "Left X", "Departed X") become a state and station, with tests | |
+| 17.2 | "Between X and Y", "At Platform", depots and `0`. **Break** | |
+| 17.3 | All 82 texts in `locations.csv` give the same answer as my Python. Step 17 done. **Break** | |
+| **18. Live arrivals at a station** | | |
+| 18.1 | The API calls TfL with my key and reads the reply | |
+| 18.2 | The reply sent on in my contract shape: short keys, line numbers, station codes. **Break** | |
+| 18.3 | The platform table, and its address `/v1/platforms`. **Break** | |
+| 18.4 | One TfL call per 10 s, however many phones ask (R5) | |
+| 18.5 | Replies older than the last one are ignored (R1). Step 18 done. **Break** | |
+| **19. Live trains on a line** | | |
+| 19.1 | TfL's predictions grouped into trains, with one position each by majority vote (D-031). **Break** | |
+| 19.2 | Each train gets its last station, next station, time and usual run time. **Break** | |
+| 19.3 | Each train's later stops (`nx`, D-063) | |
+| 19.4 | Trains never go backwards, tested on saved replies in the wrong order (R1). Step 19 done. **Break** | |
+| **20. The app on live data** | | |
+| 20.1 | The app downloads one file from the API, and I learn `async`/`await`. **Break** | |
+| 20.2 | The sheet shows live arrivals. **Break** | |
+| 20.3 | The platform table is downloaded and kept | |
+| 20.4 | The map shows live trains. **Break** | |
+| 20.5 | Checked against the countdown at a real platform. Step 20 done. **Break** | |
+| **21. Refreshing** | | |
+| 21.1 | The data refreshes every 10 s while the sheet is open (R4) | |
+| 21.2 | It stops when the sheet closes or the app goes to the background. Step 21 done. **Break** | |
+| **22. Replay** | | |
+| 22.1 | The API finds the recorded reply closest to the same time and weekday | |
+| 22.2 | Its address `/v1/replay` returns the whole network. **Break** | |
+| 22.3 | The map shows those trains faded, with the recording date, before any tap. Step 22 done. **Break** | |
+| **23. Errors and no signal** | | |
+| 23.1 | The API sends its error codes | |
+| 23.2 | The app shows a clear message in flight mode and with the API stopped | |
+| 23.3 | Old data is never shown as live. Step 23 done. **Break** | |
+| **24. prot-02** | | |
+| 24.1 | TestFlight build and the tag `prot-02`. **Break** | |
+
+### 0.5.0: the correction and the tester build (8 to 28 Feb 2027)
+| Mini step | What I get | Status |
+|---|---|---|
+| **25. Correction on the server** | | |
+| 25.1 | The correction table from the main study saved as a file the API can read | |
+| 25.2 | The API adds the "Likely" time, with worked examples from the analysis as tests. **Break** | |
+| 25.3 | The API adds the plain note. Step 25 done. **Break** | |
+| **26. "Likely" in the app** | | |
+| 26.1 | The sheet shows real "Likely" times and notes | |
+| 26.2 | The map can switch between TfL's time and "Likely" for placing trains. Step 26 done. **Break** | |
+| **27. About screen** | | |
+| 27.1 | The text: what the app is, how "Likely" works, the data dates, the warning, location | |
+| 27.2 | The screen, reachable in two taps. Step 27 done. **Break** | |
+| **28. 0.5.0 on TestFlight** | | |
+| 28.1 | The real app icon | |
+| 28.2 | The "What to test" note, and the build sent to Beta App Review. **Break** | |
+| 28.3 | Installed on a second person's iPhone before 1 March. Step 28 done. **Break** | |
+
+### The survey and the 3D view (1 to 21 Mar 2027)
+| Mini step | What I get | Status |
+|---|---|---|
+| **29. While the survey runs** | | |
+| 29.1 | A daily check that the API is up | |
+| 29.2 | Fixes only, each one logged with its version. Step 29 done on 14 March | |
+| **30. 3D view (only if 1 to 29 are done)** | | |
+| 30.1 | What it shows for one station, sketched and decided. **Break** | |
+| 30.2 | One station in 3D. **Break** | |
+| 30.3 | Opened from the sheet. Step 30 done. **Break** | |
+
 ## Build plan
 
 ### A. Setup, contract and toolchain (now to 6 Dec 2026)
