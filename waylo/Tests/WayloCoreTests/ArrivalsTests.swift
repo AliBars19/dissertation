@@ -35,3 +35,16 @@ private func getStationArrivals() throws -> StationArrivals{
     #expect(platformDirection("Platform 2/3") == "Platform 2/3")
     #expect(platformDirection("") == "Not Available")
 }
+
+@Test func cardsTest() async throws {
+    let oxc: StationArrivals = try getStationArrivals()
+    let data: Data = try Data(contentsOf: URL(filePath: "Resources/platforms.json"))
+    let platforms: [Int: String] = try resolvePlatforms(data)
+
+    let result: [LineCard] = lineCards(oxc.arrivals, platforms)
+
+    #expect(result.count == 3)
+    #expect(result[0].line == 1)
+    #expect(result[1].directions[1].direction == "Westbound")
+    #expect(result[1].directions[1].trains[1].secondsToArrival == 610)
+}

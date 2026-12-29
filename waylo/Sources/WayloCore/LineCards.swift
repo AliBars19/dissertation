@@ -22,3 +22,18 @@ public func splitDirections(_ trains: [Arrival], _ platforms: [Int:String]) -> [
 
     return trainlist.sorted(by: {$0.direction < $1.direction} )
 }
+
+public func lineCards(_ trains: [Arrival], _ platforms: [Int: String]) -> [LineCard]{
+
+    let groups: [Int : [Arrival]] = Dictionary(grouping: trains, by: {$0.line})
+
+    var cards: [LineCard] = []
+
+    for (line,trains) in groups {
+        let direc: [DirectionTrains] = splitDirections(trains, platforms)
+        cards.append(LineCard(line: line, directions: direc))
+    }
+
+    return cards.sorted(by: { $0.line < $1.line})
+    
+}
