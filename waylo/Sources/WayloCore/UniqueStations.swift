@@ -25,3 +25,13 @@ public func uniqueStations(_ network: TubeNetwork) -> [Station]{
 
     return list.sorted(by: {$0.code < $1.code})
 }
+
+public func stationNames(_ stations: [Station]) -> [String : String] {
+    var namesdict: [String : String] = [:]
+
+    for station: Station in stations {
+        namesdict[station.code] = station.name
+    }
+
+    return namesdict
+}

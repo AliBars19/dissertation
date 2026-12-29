@@ -29,7 +29,7 @@ struct StationSheet: View {
             else{
                 ForEach(cards.indices, id: \.self){ i in
                 
-                    Text("line \(cards[i].line)")
+                    Text(lineName(cards[i].line))
                     ForEach(cards[i].directions.indices, id: \.self){ j in
                         
                         Text("\(cards[i].directions[j].direction)")

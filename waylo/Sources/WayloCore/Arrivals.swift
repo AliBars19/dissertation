@@ -57,3 +57,16 @@ public func platformDirection(_ platform: String) -> String {
 
     return direction
 }
+
+public func destinationText(_ code: String?, _ names: [String: String]) -> String {
+    guard let stationcode: String = code else {
+        return "Check front of train"
+    }
+
+    if let result: String = names[stationcode]{
+        return result
+    }
+    else{
+        return stationcode
+    }
+}
