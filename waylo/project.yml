@@ -25,6 +25,7 @@ targets:
       path: Generated/Info.plist
       properties:
         CFBundleDisplayName: Waylo
+        UIUserInterfaceStyle: Light
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}

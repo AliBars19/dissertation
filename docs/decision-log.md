@@ -1255,3 +1255,17 @@ Status values: `DECIDED`, `PROPOSED` (awaiting my decision or my consultant), `S
 - **Consequences:** `nx` is added to `map.json` when the trains are built. The payload gets bigger, so
   the "about 2 KB" in rule R4 is measured again once the route exists.
 - **Effect on the research question:** none.
+
+
+## D-064: The app always uses light mode
+- **Date:** 2026-12-30 · **Status:** DECIDED · **Decided by:** me
+- **Decision:** The map and the sheet are always light, whatever mode the phone is in. It is set once for
+  the whole app (`UIUserInterfaceStyle` in `Info.plist` and `project.yml`).
+- **Alternatives considered:** following the phone's setting, which is what I had until now.
+- **Reasoning:** TfL's line colours are made for a white background. On the dark sheet the Northern line
+  (black) and the Piccadilly line (dark blue) were nearly invisible as borders. **[AI-expanded]** Their
+  contrast was 1.2 to 1 and 1.4 to 1 on the dark sheet, against 21 to 1 and 12.3 to 1 on white
+  (measured by the AI from my colour values; 1 is invisible, 21 is the most possible). It also means
+  every tester sees the same app, and there is one look to check instead of two.
+- **Consequences:** the app is bright at night, even for people who use dark mode.
+- **Effect on the research question:** none.

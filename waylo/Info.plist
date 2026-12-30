@@ -4,5 +4,7 @@
 <dict>
     <key>CFBundleDisplayName</key>
     <string>Waylo</string>
+    <key>UIUserInterfaceStyle</key>
+    <string>Light</string>
 </dict>
 </plist>

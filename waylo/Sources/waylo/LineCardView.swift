@@ -17,17 +17,22 @@ struct LineCardView: View{
 
             ForEach(card.directions.indices, id: \.self){ j in
                         
-            Text("\(card.directions[j].direction)")
-            ForEach(card.directions[j].trains.indices, id: \.self){ k in
+                Text("\(card.directions[j].direction)")
+                    .padding(.horizontal, 8)
+                ForEach(card.directions[j].trains.indices, id: \.self){ k in
 
-                HStack {
-                    Text(destinationText(card.directions[j].trains[k].destination, names))
-                    Spacer()
-                    Text(arrivalText(card.directions[j].trains[k].secondsToArrival))
+                    HStack {
+                        Text(destinationText(card.directions[j].trains[k].destination, names))
+                        Spacer()
+                        Text(arrivalText(card.directions[j].trains[k].secondsToArrival))
                                 
-                    }           
+                    }
+                    .padding(.horizontal, 8)      
                 }
             }
-        }        
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12.0)
+            .stroke(lineColour(card.line), lineWidth: 2))        
     }
 }
