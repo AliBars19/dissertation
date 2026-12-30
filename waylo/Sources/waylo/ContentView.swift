@@ -28,6 +28,8 @@ struct ContentView: View {
 
     private let stationsList: [Station] 
 
+    private let names: [String : String]
+
     @State private var selectedStation: Station?
     @State private var zoom: ZoomState = ZoomState()
 
@@ -47,11 +49,13 @@ struct ContentView: View {
         if let network: TubeNetwork{
             drawnLines = convertNetwork(network)
             stationsList = uniqueStations(network)
+            names = stationNames(stationsList)
         }
         else{
             print("ALL LINES NOT init therefore neither are station dots")
             drawnLines = []
             stationsList = []
+            names = [:]
         }
     }
 
@@ -81,7 +85,7 @@ struct ContentView: View {
                 }
             }
             .sheet(item: $selectedStation){ station in 
-                StationSheet(station: station).presentationDetents([.medium, .large])
+                StationSheet(station: station, names: names).presentationDetents([.medium, .large])
             }
             .mapControlVisibility(.hidden)
             .mapStyle(.standard(elevation: .flat, emphasis: .muted , pointsOfInterest: .excludingAll, showsTraffic: false))

@@ -5,9 +5,11 @@ struct StationSheet: View {
     
     let station: Station
     private let cards: [LineCard]
+    private let names: [String: String]
 
-    init(station: Station){
+    init(station: Station, names: [String:String]){
         self.station = station
+        self.names = names
 
         if let loadedArrivals: StationArrivals = loadArrivals(station.code){
             let loadedPlatforms: [Int: String] = loadPlatforms()
@@ -35,7 +37,10 @@ struct StationSheet: View {
                         Text("\(cards[i].directions[j].direction)")
                         ForEach(cards[i].directions[j].trains.indices, id: \.self){ k in
 
-                            Text(arrivalText(cards[i].directions[j].trains[k].secondsToArrival))
+                            HStack {
+                                Text(arrivalText(cards[i].directions[j].trains[k].secondsToArrival))
+                                Text(destinationText(cards[i].directions[j].trains[k].destination, names))
+                            }           
                         }
                     }
                 }
