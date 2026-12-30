@@ -27,6 +27,11 @@ struct StationSheet: View {
     var body: some View {
         ScrollView{
             VStack(alignment: .leading, spacing: 12){
+                if(selectedDirection != nil){
+                    Button("Back", systemImage: "chevron.left") {
+                        selectedDirection = nil
+                    }
+                }
                 Text(station.name)
                     .font(.title2)
                     .bold()
