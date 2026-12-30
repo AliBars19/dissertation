@@ -16,9 +16,23 @@ struct LineCardView: View{
                 .background(lineColour(card.line))
 
             ForEach(card.directions.indices, id: \.self){ j in
-                        
-                Text("\(card.directions[j].direction)")
-                    .padding(.horizontal, 8)
+
+                HStack{
+                    Text("\(card.directions[j].direction)")
+                        .fontWeight(.semibold)
+                    Spacer()
+                    Text("TfL says")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .frame(width: 60, alignment: .trailing)
+
+                    Text("Likely")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .frame(width: 60, alignment: .trailing)
+                }        
+                .padding(.horizontal, 8)
+
                 ForEach(card.directions[j].trains.indices, id: \.self){ k in
 
                     HStack {

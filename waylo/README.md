@@ -245,7 +245,7 @@ From 20 on, the two files are replaced by the API and everything to the right st
 | 10.6 | All the trains split into one card per line (`lineCards`), with a test. **Break** | done |
 | 10.7 | The phone loads the platform table, and the sheet shows plain cards: line, direction, times. **Break** | done |
 | 10.8 | Destination names instead of codes, and line names | done |
-| 10.9 | The final look: colours, border, "TfL says" and "Likely", note, scrolling. Step 10 done. **Break** | now |
+| 10.9 | The final look: colours, border, "TfL says" and "Likely", scrolling. Step 10 done. **Break** | now |
 | **11. Picking a direction** | | |
 | 11.1 | WayloCore finds the three stops either side of a station on a line, with a test. **Break** | |
 | 11.2 | Tapping a direction is remembered, the sheet shows only that card, and a back button undoes it | |
@@ -321,10 +321,9 @@ still works without them.
 |---|---|---|
 | **25. Correction on the server** | | |
 | 25.1 | The correction table from the main study saved as a file the API can read | |
-| 25.2 | The API adds the "Likely" time, with worked examples from the analysis as tests. **Break** | |
-| 25.3 | The API adds the plain note. Step 25 done. **Break** | |
+| 25.2 | The API adds the "Likely" time, with worked examples from the analysis as tests. Step 25 done. **Break** | |
 | **26. "Likely" in the app** | | |
-| 26.1 | The sheet shows real "Likely" times and notes | |
+| 26.1 | The sheet shows real "Likely" times | |
 | 26.2 | The map can switch between TfL's time and "Likely" for placing trains. Step 26 done. **Break** | |
 | **27. About screen** | | |
 | 27.1 | The text: what the app is, how "Likely" works, the data dates, the warning, location | |

@@ -1241,6 +1241,9 @@ Status values: `DECIDED`, `PROPOSED` (awaiting my decision or my consultant), `S
   order: cards, picking a direction, trains, tapping a train, which comes last because the app works
   without it. How three stops either side works where a line branches is decided in step 14.
 - **Effect on the research question:** none; the two times are still shown side by side.
+- **REVISED 2026-12-30:** the note ("usually about 1 min late") is not shown on the sheet. The "TfL says"
+  and "Likely" columns already show the difference, so it was extra text on an already full card. `n`
+  stays optional in the API contract, but the API does not need to send it.
 
 ## D-063: The trains route also sends each train's later stops
 - **Date:** 2026-12-26 · **Status:** DECIDED · **Decided by:** me (suggested by Claude Code)
