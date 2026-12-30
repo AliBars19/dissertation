@@ -247,8 +247,8 @@ From 20 on, the two files are replaced by the API and everything to the right st
 | 10.8 | Destination names instead of codes, and line names | done |
 | 10.9 | The final look: colours, border, "TfL says" and "Likely", scrolling. Step 10 done. **Break** | done |
 | **11. Picking a direction** | | |
-| 11.1 | WayloCore finds the three stops either side of a station on a line, with a test. **Break** | |
-| 11.2 | Tapping a direction is remembered, the sheet shows only that card, and a back button undoes it | |
+| 11.1 | WayloCore finds the three stops either side of a station on a line, with a test. **Break** | done |
+| 11.2 | Tapping a direction is remembered, the sheet shows only that card, and a back button undoes it | now |
 | 11.3 | The map moves to fit those seven stops above the sheet. **Break** | |
 | 11.4 | The chosen line stays bright, the others fade, and the seven stops have names | |
 | 11.5 | Smooth on my iPhone. Step 11 done. **Break** | |
