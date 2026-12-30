@@ -5,6 +5,7 @@ struct LineCardView: View{
 
     let card: LineCard
     let names: [String : String]
+    @Binding var selectedDirection: SelectedDirection?
 
     var body: some View{
         VStack(alignment: .leading){
@@ -32,6 +33,10 @@ struct LineCardView: View{
                         .frame(width: 60, alignment: .trailing)
                 }        
                 .padding(.horizontal, 8)
+                .contentShape(Rectangle())
+                .onTapGesture{
+                    selectedDirection = SelectedDirection(line: card.line, directionName: card.directions[j].direction)               
+                }
 
                 ForEach(card.directions[j].trains.indices, id: \.self){ k in
 

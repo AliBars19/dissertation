@@ -31,6 +31,7 @@ struct ContentView: View {
     private let names: [String : String]
 
     @State private var selectedStation: Station?
+    @State private var selectedDirection: SelectedDirection?
     @State private var zoom: ZoomState = ZoomState()
 
     private let osmLink: URL = URL(string: "https://www.openstreetmap.org/copyright")!
@@ -85,9 +86,12 @@ struct ContentView: View {
                 }
             }
             .sheet(item: $selectedStation){ station in 
-                StationSheet(station: station, names: names)
+                StationSheet(station: station, names: names, selectedDirection: $selectedDirection)//used a dollar here, like a pointer in cpp 
                     .presentationDetents([.medium, .large])
                     .presentationBackgroundInteraction(.enabled(upThrough: .medium))
+            }
+            .onChange(of: selectedStation?.code){//prolly most important state chagne of all time
+                selectedDirection = nil
             }
             .mapControlVisibility(.hidden)
             .mapStyle(.standard(elevation: .flat, emphasis: .muted , pointsOfInterest: .excludingAll, showsTraffic: false))

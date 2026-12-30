@@ -6,10 +6,12 @@ struct StationSheet: View {
     let station: Station
     private let cards: [LineCard]
     private let names: [String: String]
+    @Binding var selectedDirection: SelectedDirection?
 
-    init(station: Station, names: [String:String]){
+    init(station: Station, names: [String:String], selectedDirection: Binding<SelectedDirection?>){
         self.station = station
         self.names = names
+        self._selectedDirection = selectedDirection
 
         if let loadedArrivals: StationArrivals = loadArrivals(station.code){
             let loadedPlatforms: [Int: String] = loadPlatforms()
@@ -33,7 +35,9 @@ struct StationSheet: View {
                 }
                 else{
                     ForEach(cards.indices, id: \.self){ i in
-                        LineCardView(card:cards[i] , names: names)
+                        if selectedDirection == nil || selectedDirection?.line == cards[i].line {
+                            LineCardView(card:cards[i] , names: names, selectedDirection: $selectedDirection)
+                        }
                     }
                 }
             }.padding()
