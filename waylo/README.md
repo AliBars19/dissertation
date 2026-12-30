@@ -245,7 +245,7 @@ From 20 on, the two files are replaced by the API and everything to the right st
 | 10.6 | All the trains split into one card per line (`lineCards`), with a test. **Break** | done |
 | 10.7 | The phone loads the platform table, and the sheet shows plain cards: line, direction, times. **Break** | done |
 | 10.8 | Destination names instead of codes, and line names | done |
-| 10.9 | The final look: colours, border, "TfL says" and "Likely", scrolling. Step 10 done. **Break** | now |
+| 10.9 | The final look: colours, border, "TfL says" and "Likely", scrolling. Step 10 done. **Break** | done |
 | **11. Picking a direction** | | |
 | 11.1 | WayloCore finds the three stops either side of a station on a line, with a test. **Break** | |
 | 11.2 | Tapping a direction is remembered, the sheet shows only that card, and a back button undoes it | |
@@ -298,7 +298,7 @@ still works without them.
 | 19.4 | Trains never go backwards, tested on saved replies in the wrong order (R1). Step 19 done. **Break** | |
 | **20. The app on live data** | | |
 | 20.1 | The app downloads one file from the API, and I learn `async`/`await`. **Break** | |
-| 20.2 | The sheet shows live arrivals. **Break** | |
+| 20.2 | The sheet shows live arrivals, the next two trains per direction. **Break** | |
 | 20.3 | The platform table is downloaded and kept | |
 | 20.4 | The map shows live trains. **Break** | |
 | 20.5 | Checked against the countdown at a real platform. Step 20 done. **Break** | |
@@ -506,6 +506,11 @@ into the first week of phase C.
     card per line in its colour, split by direction, with the next two trains each. The directions
     come from a fake platform table in the shape of `/v1/platforms`.
     *Check:* Oxford Circus has three cards, each with its directions and both columns.
+    *Progress (2026-12-30):* done. Each line has its own card in its colour, with every train's
+    destination, TfL's time and the "Likely" time, and the sheet scrolls. The map stays usable while
+    the sheet is at half height, which steps 11 and 12 need. The app is always in light mode (D-064).
+    The cards show every train for now; the limit of two per direction comes with live data (step
+    20.2), because the fake files never have more than two. Step 10 DONE.
 11. **Picking a direction.** **REVISED 2026-12-26 (D-062):** this replaces the line strip. Tapping a
     direction zooms the map to three stops either side of the station, keeps the whole line bright,
     fades the others and names those stops; a back button returns to all the cards.

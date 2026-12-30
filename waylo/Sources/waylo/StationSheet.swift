@@ -23,16 +23,21 @@ struct StationSheet: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading){
-            Text(station.name)
-            if cards.isEmpty {
-                Text("No arrival information")
-            }
-            else{
-                ForEach(cards.indices, id: \.self){ i in
-                    LineCardView(card:cards[i] , names: names)
+        ScrollView{
+            VStack(alignment: .leading, spacing: 12){
+                Text(station.name)
+                    .font(.title2)
+                    .bold()
+                if cards.isEmpty {
+                    Text("No arrival information")
                 }
-            }
-        }.padding()
+                else{
+                    ForEach(cards.indices, id: \.self){ i in
+                        LineCardView(card:cards[i] , names: names)
+                    }
+                }
+            }.padding()
+        }
+        
     }
 }
