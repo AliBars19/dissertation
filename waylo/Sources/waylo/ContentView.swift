@@ -13,6 +13,7 @@ struct ContentView: View {
     private let minZoom: Double = 2_000
     private let maxZoom: Double = 200_000
     private let startDistance: Double = 4_000
+    private let sheetHeight: Double = 420
 
     private let londonCenter: CLLocationCoordinate2D = CLLocationCoordinate2D(latitude: 51.5073, longitude: -0.1276)//focusing the center on charing cross station basically the center of underground
     private let mapCenter: CLLocationCoordinate2D = CLLocationCoordinate2D(latitude: 51.5537, longitude: -0.1770)
@@ -33,11 +34,14 @@ struct ContentView: View {
     @State private var selectedStation: Station?
     @State private var selectedDirection: SelectedDirection?
     @State private var zoom: ZoomState = ZoomState()
+    @State private var camera: MapCameraPosition
 
     private let osmLink: URL = URL(string: "https://www.openstreetmap.org/copyright")!
 
     init(){
+        
         startRegion = MKCoordinateRegion(center: londonCenter, latitudinalMeters: startDistance, longitudinalMeters: startDistance)//spawn point is gna be 30km high and 30km wide basicaly showing the entire tube network
+        self._camera = State(initialValue: .region(startRegion))
         tubeBounds = MapCameraBounds(
             centerCoordinateBounds: MKCoordinateRegion(
                 center: mapCenter,
@@ -60,8 +64,48 @@ struct ContentView: View {
         }
     }
 
+    private func moveToStation(){
+
+        guard let station = selectedStation else{
+            return
+        }
+
+        let center: CLLocationCoordinate2D = CLLocationCoordinate2D(latitude: station.lat, longitude: station.lon)
+
+        withAnimation{
+            camera = .region(MKCoordinateRegion(center: center, latitudinalMeters: 1_000, longitudinalMeters: 1_000))
+        }
+    }
+
+    private func moveMap(){
+        guard let station = selectedStation else {
+            return 
+        }
+        guard let direction = selectedDirection else {
+            moveToStation()
+            return
+        }
+        guard let net = network else {
+            return 
+        }
+        guard let line = findTubeLine(direction.line, net) else {
+            return
+        }
+        guard let area = surroundingArea(nearbyStops(station.code, line), line.stations) else {
+            return 
+        }
+
+        let center: CLLocationCoordinate2D = CLLocationCoordinate2D(latitude: area.centreLat, longitude: area.centreLon)
+
+        let span: MKCoordinateSpan = MKCoordinateSpan(latitudeDelta: area.latSize * 1.3, longitudeDelta: area.lonSize * 1.3)
+        
+        withAnimation{
+            camera = .region(MKCoordinateRegion(center: center, span: span))
+        }
+    }
+
     var body: some View{
-        Map(initialPosition: .region(startRegion), bounds: tubeBounds, interactionModes: [.pan, .zoom]){
+        Map(position: $camera, bounds: tubeBounds, interactionModes: [.pan, .zoom]){
             ForEach(drawnLines){ line in
                 ForEach(line.tracks.indices, id: \.self){ i in
                     MapPolyline(coordinates: line.tracks[i]).stroke(line.colour, lineWidth: 4)    
@@ -79,6 +123,7 @@ struct ContentView: View {
                 }
             }
         }
+        .safeAreaPadding(.bottom, selectedStation == nil ? 0 : sheetHeight)
             .onMapCameraChange(frequency: .continuous){ context in 
                 let cam: Int = zoomLevel(context.camera.distance)
                 if cam != zoom.level {
@@ -87,11 +132,15 @@ struct ContentView: View {
             }
             .sheet(item: $selectedStation){ station in 
                 StationSheet(station: station, names: names, selectedDirection: $selectedDirection)//used a dollar here, like a pointer in cpp 
-                    .presentationDetents([.medium, .large])
-                    .presentationBackgroundInteraction(.enabled(upThrough: .medium))
+                    .presentationDetents([.height(sheetHeight), .large])
+                    .presentationBackgroundInteraction(.enabled(upThrough: .height(sheetHeight)))
             }
             .onChange(of: selectedStation?.code){//prolly most important state chagne of all time
                 selectedDirection = nil
+                moveToStation()
+            }
+            .onChange(of: selectedDirection){
+                moveMap()
             }
             .mapControlVisibility(.hidden)
             .mapStyle(.standard(elevation: .flat, emphasis: .muted , pointsOfInterest: .excludingAll, showsTraffic: false))
