@@ -10,7 +10,7 @@ struct LineCardView: View{
         VStack(alignment: .leading){
             Text(lineName(card.line))
                 .bold()
-                .foregroundStyle(.white)
+                .foregroundStyle(lineTextColour(card.line))
                 .padding(8)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(lineColour(card.line))
@@ -25,6 +25,10 @@ struct LineCardView: View{
                         Text(destinationText(card.directions[j].trains[k].destination, names))
                         Spacer()
                         Text(arrivalText(card.directions[j].trains[k].secondsToArrival))
+                            .frame(width: 60, alignment: .trailing)
+
+                        Text(likelyText(card.directions[j].trains[k].likelySecondsToArrival))
+                            .frame(width: 60, alignment: .trailing)
                                 
                     }
                     .padding(.horizontal, 8)      

@@ -70,3 +70,11 @@ public func destinationText(_ code: String?, _ names: [String: String]) -> Strin
         return stationcode
     }
 }
+
+public func likelyText(_ seconds: Int?) -> String {
+    guard let likely: Int = seconds else {
+        return "-"
+    }
+
+    return arrivalText(likely) 
+}
