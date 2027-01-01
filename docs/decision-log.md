@@ -1272,3 +1272,20 @@ Status values: `DECIDED`, `PROPOSED` (awaiting my decision or my consultant), `S
   every tester sees the same app, and there is one look to check instead of two.
 - **Consequences:** the app is bright at night, even for people who use dark mode.
 - **Effect on the research question:** none.
+
+## D-065: Only interchanges get the big circle
+- **Date:** 2027-01-01 · **Status:** DECIDED · **Decided by:** me (the problem was mine, the options were
+  suggested by Claude Code)
+- **Decision:** A station on two or more lines keeps the big white circle with a black ring. A station on
+  one line gets a dot about half the size, with a ring in the line's colour. The tap area is the same
+  for both.
+- **Alternatives considered:** a notch like the one on TfL's map, and a plain white dot with no ring. I
+  compared all three on a mock-up of my real tracks, at three zooms.
+- **Reasoning:** Every station had the same big circle, so the map did not show where you can change
+  line. **[AI-expanded]** 191 of the 272 stations (70%) are on one line (counted by the AI from my
+  `network.json`). A notch has to be turned to match the track, and mine are real curves instead of
+  TfL's straight lines. Zoomed out, the notches made the lines look spiky, and the plain dot looked like
+  a gap in the line.
+- **Consequences:** stations where two lines share the track, like Ruislip Manor, count as interchanges,
+  because you can change there.
+- **Effect on the research question:** none.

@@ -104,11 +104,23 @@ struct ContentView: View {
         }
     }
 
+    private func lineOpacity(_ number: Int) -> Double {
+        guard let direction = selectedDirection else {
+            return 1
+        }
+
+        if direction.line == number {
+            return 1
+        }
+
+        return 0.1
+    }
+
     var body: some View{
         Map(position: $camera, bounds: tubeBounds, interactionModes: [.pan, .zoom]){
             ForEach(drawnLines){ line in
                 ForEach(line.tracks.indices, id: \.self){ i in
-                    MapPolyline(coordinates: line.tracks[i]).stroke(line.colour, lineWidth: 4)    
+                    MapPolyline(coordinates: line.tracks[i]).stroke(line.colour.opacity(lineOpacity(line.id)), lineWidth: 4)    
                 }
             }
             ForEach(stationsList.indices, id: \.self){ i in
@@ -121,6 +133,7 @@ struct ContentView: View {
                             selectedStation = stationsList[i]
                         }
                 }
+                .annotationTitles(nameVisibility(stationsList[i].code))
             }
         }
         .safeAreaPadding(.bottom, selectedStation == nil ? 0 : sheetHeight)

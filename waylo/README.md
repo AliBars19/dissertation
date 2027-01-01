@@ -251,7 +251,8 @@ From 20 on, the two files are replaced by the API and everything to the right st
 | 11.2 | Tapping a direction is remembered, the sheet shows only that card, and a back button undoes it | done |
 | 11.3 | The map moves to a station when it is tapped, and to its nearby stops when a direction is picked, above the sheet. **Break** | done |
 | 11.4 | The chosen line stays bright, the others fade, and the seven stops have names | now |
-| 11.5 | Smooth on my iPhone. Step 11 done. **Break** | |
+| 11.5 | Stops on one line become small dots ringed in the line's colour, and interchanges keep the big circle (D-065), with a test | |
+| 11.6 | Smooth on my iPhone. Step 11 done. **Break** | |
 | **12. Trains on the map** | | |
 | 12.1 | A fake file of trains on a line, read and tested | |
 | 12.2 | WayloCore finds the point a given fraction of the way along a stretch of track, with a test. **Break** | |
